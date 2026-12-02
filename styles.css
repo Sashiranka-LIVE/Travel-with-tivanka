@@ -1106,3 +1106,14 @@ main.enter>*{animation-duration:.35s}
 .loader.still .ld-title .cut{animation:none}
 @media (max-width:600px){.ld-title{font-size:clamp(52px,15vw,84px)}}
 .ld-title span.cut{filter:none;opacity:1}
+
+/* phones: one shared column for the loader lockup */
+@media (max-width:600px){
+  .ld-text{gap:10px}
+  .ld-word,.ld-mark{width:min(88vw,420px)}
+  .ld-title{line-height:.95;margin-bottom:2px}
+}
+/* header signature a touch smaller */
+.hdr-sign img{height:27px}
+@media (max-width:860px){.hdr-sign img{height:21px}}
+@media (max-width:600px){.ld-word{width:min(92vw,440px)}}
