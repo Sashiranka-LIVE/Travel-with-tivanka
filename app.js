@@ -1,0 +1,874 @@
+/* Travel With Tivanka — app. Data: data.js · Wording: i18n/*.js */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const main = $("#main"), nav = $("#nav"), menuBtn = $(".menu");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const pad2 = n => String(n).padStart(2, "0");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const strip = s => String(s).replace(/<[^>]+>/g, "");
+let uid = 0;
+
+/* ================= language ================= */
+const LANGS = {
+  en: { label: "EN", name: "English", html: "en", dir: "ltr" },
+  he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
+  zh: { label: "中文", name: "简体中文", html: "zh-CN", dir: "ltr" },
+  ja: { label: "日本語", name: "日本語", html: "ja", dir: "ltr" }
+};
+const FONT_CSS = {
+  he: "https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap",
+  zh: "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap",
+  ja: "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap"
+};
+let lang = "en";
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } }
+};
+function detectLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q && LANGS[q]) return q;
+  const saved = store.get("twt-lang");
+  if (saved && LANGS[saved]) return saved;
+  for (const l of navigator.languages || [navigator.language || "en"]) {
+    const c = String(l).toLowerCase();
+    if (c.startsWith("he") || c.startsWith("iw")) return "he";
+    if (c.startsWith("zh")) return "zh";
+    if (c.startsWith("ja")) return "ja";
+    if (c.startsWith("en")) return "en";
+  }
+  return "en";
+}
+function loadLang(l) {
+  if (window.I18N && I18N[l]) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = `i18n/${l}.js`; s.onload = res; s.onerror = rej;
+    document.head.append(s);
+  });
+}
+function loadFont(l) {
+  if (!FONT_CSS[l] || $(`link[data-font="${l}"]`)) return;
+  const k = document.createElement("link");
+  k.rel = "stylesheet"; k.href = FONT_CSS[l]; k.dataset.font = l;
+  document.head.append(k);
+}
+const dig = (o, path) => path.split(".").reduce((v, k) => (v == null ? v : v[k]), o);
+function t(key, vars) {
+  let v = dig(I18N[lang], key);
+  if (v == null) v = dig(I18N.en, key);
+  if (v == null) return key;
+  if (typeof v === "string" && vars) v = v.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+  return v;
+}
+const isRTL = () => LANGS[lang].dir === "rtl";
+const locale = () => LANGS[lang].html;
+async function setLang(l, chosen) {
+  try { await loadLang(l); } catch (_) { l = "en"; }
+  lang = l;
+  loadFont(l);
+  document.documentElement.lang = LANGS[l].html;
+  document.documentElement.dir = LANGS[l].dir;
+  if (chosen) store.set("twt-lang", l);
+  shellText();
+  render();
+}
+function shellText() {
+  $$("[data-i18n]").forEach(e => (e.textContent = t(e.dataset.i18n)));
+  $$("[data-i18n-aria]").forEach(e => e.setAttribute("aria-label", t(e.dataset.i18nAria)));
+  $('meta[name="description"]').content = t("meta.description");
+  $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  menuBtn.setAttribute("aria-label", nav.classList.contains("open") ? t("nav.menuClose") : t("nav.menuOpen"));
+}
+$$(".lang").forEach(group => {
+  group.innerHTML = Object.entries(LANGS).map(([k, L]) =>
+    `<button type="button" data-lang="${k}" lang="${L.html}" title="${L.name}" aria-label="${L.name}" aria-pressed="false">${L.label}</button>`).join("");
+  group.onclick = e => {
+    const b = e.target.closest("button[data-lang]");
+    if (b && b.dataset.lang !== lang) setLang(b.dataset.lang, true);
+  };
+});
+
+/* ================= helpers ================= */
+$("#year").textContent = new Date().getFullYear();
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (img.tagName !== "IMG" && img.tagName !== "image") return;
+  const fb = img.dataset && img.dataset.fb;
+  if (fb && !(img.getAttribute("src") || "").endsWith(fb)) img.setAttribute("src", fb);
+  else img.classList.add("broken");
+}, true);
+function img(file, { w = 960, fb = "", alt = "", cls = "", eager = false } = {}) {
+  return `<img src="${commons(file, w)}"${fb ? ` data-fb="${fb}"` : ""} alt="${esc(alt)}"${eager ? "" : ' loading="lazy"'} decoding="async"${cls ? ` class="${cls}"` : ""}>`;
+}
+const waLink = text => `https://wa.me/${agencyWhatsApp}?text=${encodeURIComponent(text)}`;
+const catName = id => t(`cats.${id}.name`);
+const itemName = (cid, iid) => t(`cats.${cid}.items.${iid}.name`);
+const dateFmt = d => new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Colombo" }).format(d);
+const numFmt = n => new Intl.NumberFormat(locale()).format(n);
+
+const ico = {
+  chevL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
+  chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z"/></svg>',
+  mark: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17.2a.6.6 0 0 1-1 .45L12 17.4l-6 4.25a.6.6 0 0 1-1-.45V4a1 1 0 0 1 1-1Z"/></svg>',
+  arrow: '<svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.7a9 9 0 0 1-13.1 8.1L3 21l1.3-4.6A9 9 0 1 1 21 11.7Z"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  cake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c2 1.5 4 1.5 7 0s5-1.5 7 0M12 12V8M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5Z"/></svg>',
+  rings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M7.5 5.5 9 3h6l1.5 2.5L12 8Z" stroke-linejoin="round"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>',
+  plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15.5 21 8.5l-2.2-1.6L12 9.3 6.8 5.2 5 6l3.4 4.6-3.6 1.4-1.9-1.3L1.8 11.5Z"/><path d="M3 20h18"/></svg>'
+};
+
+/* ================= menu ================= */
+function menuState(open) {
+  nav.classList.toggle("open", open);
+  document.body.classList.toggle("menu-open", open);
+  menuBtn.setAttribute("aria-expanded", open);
+  menuBtn.setAttribute("aria-label", open ? t("nav.menuClose") : t("nav.menuOpen"));
+}
+menuBtn.onclick = () => menuState(!nav.classList.contains("open"));
+nav.onclick = e => { if (e.target.closest("a")) menuState(false); };
+
+/* timers/listeners that belong to the current page */
+let cleanups = [];
+const onCleanup = fn => cleanups.push(fn);
+function runCleanups() { cleanups.forEach(fn => { try { fn(); } catch (_) { /* ignore */ } }); cleanups = []; }
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if ($(".lightbox.open")) closeLightbox();
+    else if (nav.classList.contains("open")) { menuState(false); menuBtn.focus(); }
+  }
+});
+
+/* ================= Sri Lanka "memorable days" vector ================= */
+function islandHTML(variant) {
+  const { w, h, d } = lankaShape, id = `lk${++uid}`;
+  const slides = memorableSlides.map(s => gallery.find(g => g.id === s)).filter(Boolean);
+  const text = variant === "hero"
+    ? `<span class="island-text"><strong>${t("island.title")}</strong><small>${t("island.sub")}</small><em>${t("island.cta")} ${ico.arrow}</em></span>` : "";
+  return `
+  <a class="island island-${variant}" href="#memorable" aria-label="${esc(t("island.label"))}">
+    <span class="island-art">
+      <svg viewBox="-8 -8 ${w + 16} ${h + 16}" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="${id}"><path d="${d}"/></clipPath>
+          <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+        </defs>
+        <path class="island-halo" d="${d}"/>
+        <g clip-path="url(#${id})">
+          <rect width="${w}" height="${h}" fill="#17352c"/>
+          ${slides.map((s, i) => `<image class="islide${i === 0 ? " on" : ""}" href="${s.thumb || s.src}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`).join("")}
+          <rect width="${w}" height="${h}" fill="url(#${id}g)"/>
+        </g>
+        <path class="island-line" d="${d}"/>
+      </svg>
+    </span>${text}
+  </a>`;
+}
+function initIslands() {
+  $$(".island").forEach(isl => {
+    const slides = $$(".islide", isl);
+    if (slides.length < 2 || reduced.matches) return;
+    let i = 0;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      slides[i].classList.remove("on");
+      i = (i + 1) % slides.length;
+      slides[i].classList.add("on");
+    }, 3400);
+    onCleanup(() => clearInterval(timer));
+  });
+}
+
+/* ================= HOME ================= */
+function catCards(list = categories) {
+  return `<div class="grid cat-grid">${list.map(c => `
+    <a class="card" href="#explore/${c.id}">
+      ${img(c.file, { fb: c.fb, alt: "" })}
+      <div><small>${t(`cats.${c.id}.eyebrow`)}</small><h3>${catName(c.id)}</h3>
+      <span class="card-count">${t("common.items", { n: numFmt(c.items.length + (c.spot ? 2 : 0)) })}</span></div>
+    </a>`).join("")}</div>`;
+}
+
+function home() {
+  const c = categories[0];
+  const memPics = ["proposal-beach", "anniversary-smile", "birthday-van"].map(id => gallery.find(g => g.id === id));
+  return `
+  <section class="hero" aria-label="${esc(t("hero.label"))}">
+    <div class="hero-bg"><img class="bg" src="${commons(c.file, 1280)}" data-fb="${c.fb || ""}" alt="" fetchpriority="high"></div>
+    <div class="grow-layer" aria-hidden="true"></div>
+    <div class="shade"></div>
+    <div class="timer" aria-hidden="true"><i></i></div>
+    ${islandHTML("hero")}
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-line"></span><span class="eyebrow-text">${t(`cats.${c.id}.eyebrow`)}</span></div>
+      <h1 class="hero-title">${catName(c.id)}</h1>
+      <p class="hero-summary">${t(`cats.${c.id}.summary`)}</p>
+      <div class="hero-actions">
+        <a class="icon-btn gold" data-plan href="#plan/${c.id}" aria-label="${esc(t("hero.plan", { name: catName(c.id) }))}">${ico.mark}</a>
+        <a class="pill" data-discover href="#explore/${c.id}">${t("hero.discover", { name: catName(c.id) })}</a>
+      </div>
+    </div>
+    <div class="rail" aria-label="${esc(t("hero.rail"))}">
+      ${categories.map((x, i) => `
+        <button type="button" class="rcard" data-i="${i}" aria-label="${esc(t("hero.show", { name: catName(x.id) }))}">
+          <img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async">
+          <span><small>${t(`cats.${x.id}.eyebrow`)}</small><strong>${catName(x.id)}</strong></span>
+        </button>`).join("")}
+    </div>
+    <div class="hero-foot">
+      <div class="arrows">
+        <button type="button" class="arrow" data-prev aria-label="${esc(t("hero.prev"))}">${ico.chevL}</button>
+        <button type="button" class="arrow" data-next aria-label="${esc(t("hero.next"))}">${ico.chevR}</button>
+      </div>
+      <span class="line" aria-hidden="true"><i></i></span>
+      <button type="button" class="arrow small" data-playback aria-label="${esc(t("hero.pause"))}">${ico.pause}</button>
+      <span class="count" aria-label="${esc(t("hero.counter"))}"><span>01</span></span>
+    </div>
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </section>
+
+  <section class="section">
+    <div class="kicker">${t("home.catKicker")}</div>
+    <div class="heading"><h2 class="title">${t("home.catTitle")}</h2><a class="textlink" href="#explore">${t("common.allCategories")}</a></div>
+    ${catCards()}
+  </section>
+
+  <section class="strip"><div class="section mem-teaser">
+    <div>
+      <div class="kicker">${t("home.memKicker")}</div>
+      <h2 class="title">${t("home.memTitle")}</h2>
+      <p class="lead">${t("home.memText")}</p>
+      <a class="btn" href="#memorable">${t("home.memCta")}</a>
+    </div>
+    <a class="collage" href="#memorable" aria-label="${esc(t("nav.memorable"))}">
+      ${memPics.map((g, i) => `<img class="c${i}" src="${g.thumb}" alt="${esc(t("gallery.captions." + g.id))}" loading="lazy" style="object-position:${g.pos}">`).join("")}
+    </a>
+  </div></section>
+
+  <section class="section">
+    <div class="kicker">${t("home.galKicker")}</div>
+    <div class="heading"><h2 class="title">${t("home.galTitle")}</h2><a class="textlink" href="#gallery">${t("home.galCta")}</a></div>
+    <div class="thumb-row">${gallery.slice(0, 6).map(g => `<a href="#gallery" class="thumb"><img src="${g.thumb || g.src}" alt="${esc(caption(g))}" loading="lazy" style="object-position:${g.pos || "50% 50%"}"></a>`).join("")}</div>
+  </section>
+
+  <section class="section cta">
+    <div class="kicker center">${t("home.ctaKicker")}</div>
+    <h2>${t("home.ctaTitle")}</h2>
+    <p>${t("home.ctaText")}</p>
+    <div class="row">
+      <a class="btn" href="${waLink(t("wa.general"))}" target="_blank" rel="noopener">${ico.wa}${t("common.chatWhatsapp")}</a>
+      <a class="btn ghost" href="#plan">${t("home.ctaBrief")}</a>
+    </div>
+  </section>`;
+}
+
+function initHero() {
+  const hero = $(".hero"), bg = $(".bg", hero), growLayer = $(".grow-layer", hero);
+  const copy = $(".hero-copy", hero), eyebrow = $(".eyebrow-text", hero), title = $(".hero-title", hero);
+  const summary = $(".hero-summary", hero), actions = $(".hero-actions", hero);
+  const rail = $(".rail", hero), cardEls = $$(".rcard", hero);
+  const timerBar = $(".timer i", hero), lineFill = $(".line i", hero), count = $(".count span", hero);
+  const playBtn = $("[data-playback]", hero), live = $("[data-live]", hero);
+  const n = categories.length, DURATION = 7000, EASE = "cubic-bezier(.65,0,.25,1)";
+  let cur = 0, busy = false, playing = !reduced.matches, hovering = false, clock = null, dead = false;
+
+  categories.forEach(c => { const i = new Image(); i.src = commons(c.file, 1280); });
+
+  const layout = idx => cardEls.forEach((c, i) => { c.hidden = i === idx; c.style.order = (i - idx + n) % n; });
+  layout(0);
+  lineFill.style.width = `${100 / n}%`;
+
+  function startClock() {
+    clock?.cancel();
+    timerBar.style.transform = "scaleX(0)";
+    if (!playing || reduced.matches || dead) return;
+    clock = timerBar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: DURATION, easing: "linear", fill: "forwards" });
+    clock.onfinish = () => go((cur + 1) % n, 1);
+    if (hovering || document.hidden) clock.pause();
+  }
+
+  async function go(target, dir = 1) {
+    if (busy || dead || target === cur) return;
+    busy = true;
+    const c = categories[target];
+    clock?.cancel();
+    timerBar.style.transform = "scaleX(0)";
+    const animate = !reduced.matches;
+    const flipX = isRTL() ? -1 : 1;
+
+    const heroR = hero.getBoundingClientRect();
+    const before = new Map(cardEls.map(el => [el, el.hidden ? null : el.getBoundingClientRect()]));
+    const offscreen = r => !r || r.left > heroR.right - 24 || r.right < heroR.left + 24;
+    let origin = before.get(cardEls[target]);
+    if (offscreen(origin)) origin = before.get(cardEls.find(el => !el.hidden && el.style.order === "1")) || origin;
+
+    layout(target);
+    if (animate) {
+      const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+      cardEls.forEach(el => {
+        if (el.hidden) return;
+        const from = before.get(el), to = el.getBoundingClientRect();
+        const dx = from ? from.left - to.left : dir * flipX * (to.width + gap);
+        if (Math.abs(dx) < 1) return;
+        el.animate([{ transform: `translateX(${dx}px)`, opacity: from ? 1 : 0 }, { transform: "none", opacity: 1 }], { duration: 800, easing: EASE });
+      });
+    }
+
+    if (animate && origin) {
+      hero.classList.add("moving");
+      const g = document.createElement("div");
+      g.className = "grow";
+      g.style.backgroundImage = `url("${commons(c.file, 1280)}")`;
+      growLayer.append(g);
+      const start = { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: "14px" };
+      const end = { left: "0px", top: "0px", width: `${heroR.width}px`, height: `${heroR.height}px`, borderRadius: "0px" };
+      g.animate([start, end], { duration: 850, easing: EASE, fill: "forwards" });
+
+      const out = copy.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 320, easing: "ease-in", fill: "forwards" });
+      await out.finished;
+      setText(c);
+      out.cancel();
+      const rise = (el, delay) => el.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
+      rise($(".eyebrow", hero), 0);
+      title.animate([{ clipPath: "inset(0 0 100% 0)", transform: "translateY(36px)" }, { clipPath: "inset(0 0 -20% 0)", transform: "none" }], { duration: 750, delay: 120, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
+      rise(summary, 260); rise(actions, 340);
+
+      await sleep(850 - 320);
+      bg.src = commons(c.file, 1280);
+      try { await bg.decode(); } catch (_) { /* fallback handles it */ }
+      g.remove();
+      hero.classList.remove("moving");
+    } else {
+      setText(c);
+      bg.src = commons(c.file, 1280);
+    }
+    cur = target;
+    count.textContent = pad2(cur + 1);
+    lineFill.style.width = `${(cur + 1) / n * 100}%`;
+    live.textContent = `${catName(c.id)} — ${strip(t(`cats.${c.id}.eyebrow`))}`;
+    busy = false;
+    startClock();
+  }
+
+  function setText(c) {
+    eyebrow.textContent = t(`cats.${c.id}.eyebrow`);
+    title.textContent = catName(c.id);
+    summary.textContent = t(`cats.${c.id}.summary`);
+    const disc = $("[data-discover]", hero), plan = $("[data-plan]", hero);
+    disc.href = `#explore/${c.id}`; disc.textContent = t("hero.discover", { name: catName(c.id) });
+    plan.href = `#plan/${c.id}`; plan.setAttribute("aria-label", t("hero.plan", { name: catName(c.id) }));
+    bg.dataset.fb = c.fb || "";
+  }
+
+  cardEls.forEach(el => (el.onclick = () => go(Number(el.dataset.i), 1)));
+  $("[data-next]", hero).onclick = () => go((cur + 1) % n, 1);
+  $("[data-prev]", hero).onclick = () => go((cur - 1 + n) % n, -1);
+  playBtn.onclick = () => {
+    playing = !playing;
+    playBtn.innerHTML = playing ? ico.pause : ico.play;
+    playBtn.setAttribute("aria-label", playing ? t("hero.pause") : t("hero.play"));
+    startClock();
+  };
+  for (const zone of [rail, $(".hero-foot", hero), $(".island", hero)]) {
+    zone.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hovering = true; clock?.pause(); } });
+    zone.addEventListener("pointerleave", () => { hovering = false; if (!busy) clock?.play(); });
+  }
+  const onVis = () => { if (document.hidden) clock?.pause(); else if (!hovering) clock?.play(); };
+  const onKey = e => {
+    if (e.target.closest("input,select,textarea") || nav.classList.contains("open")) return;
+    const fwd = isRTL() ? "ArrowLeft" : "ArrowRight", back = isRTL() ? "ArrowRight" : "ArrowLeft";
+    if (e.key === fwd) go((cur + 1) % n, 1);
+    if (e.key === back) go((cur - 1 + n) % n, -1);
+  };
+  document.addEventListener("visibilitychange", onVis);
+  document.addEventListener("keydown", onKey);
+  startClock();
+  onCleanup(() => {
+    dead = true; clock?.cancel();
+    document.removeEventListener("visibilitychange", onVis);
+    document.removeEventListener("keydown", onKey);
+  });
+}
+
+/* ================= EXPLORE + CATEGORY PAGES ================= */
+const page = (kicker, title, body, cls = "") => `<section class="page ${cls}"><div class="kicker">${kicker}</div><h1>${title}</h1>${body}</section>`;
+
+function explore() {
+  return page(t("explore.kicker"), t("explore.title"), `<p class="intro">${t("explore.intro")}</p>${catCards()}`);
+}
+
+function catNav(active) {
+  return `<nav class="chips" aria-label="${esc(t("common.allCategories"))}">${categories.map(c =>
+    `<a class="filter" href="#explore/${c.id}"${c.id === active ? ' aria-current="page"' : ""}>${catName(c.id)}</a>`).join("")}</nav>`;
+}
+
+function actions(name, cid, pick) {
+  return `<div class="item-actions">
+    <a class="btn" href="${waLink(t("wa.item", { item: strip(name), cat: catName(cid) }))}" target="_blank" rel="noopener">${ico.wa}${t("common.enquire")}</a>
+    <a class="btn ghost" href="#plan/${pick}">${t("common.addTrip")}</a>
+  </div>`;
+}
+
+/* festival dates */
+function nextDate(it) {
+  const now = Date.now();
+  const list = (it.dates || []).map(d => new Date(`${d}T00:00:00+05:30`));
+  if (it.yearly) {
+    const y = new Date().getFullYear();
+    [y, y + 1].forEach(yy => list.push(new Date(`${yy}-${it.yearly}T00:00:00+05:30`)));
+  }
+  return list.filter(d => d.getTime() + 864e5 > now).sort((a, b) => a - b)[0] || null;
+}
+function relDays(d) {
+  const days = Math.ceil((d - Date.now()) / 864e5);
+  if (days <= 0) return t("countdown.today");
+  if (days === 1) return t("countdown.tomorrow");
+  return t("countdown.inDays", { n: numFmt(days) });
+}
+function festDate(it) {
+  const d = nextDate(it);
+  return `<p class="fest-date">${ico.cal}<span>${d ? `${dateFmt(d)} · <b>${relDays(d)}</b>` : t("countdown.tba")}</span></p>`;
+}
+
+function itemRow(c, it, i) {
+  const k = `cats.${c.id}.items.${it.id}`, name = t(`${k}.name`);
+  const note = dig(I18N[lang], `${k}.note`) || dig(I18N.en, `${k}.note`);
+  return `
+  <article class="item${i % 2 ? " flip" : ""}" id="${it.id}">
+    <div class="item-media">${img(it.file, { fb: it.fb, alt: strip(name) })}</div>
+    <div class="item-body">
+      <span class="meta">${t(`${k}.region`)}</span>
+      <h2>${name}</h2>
+      ${c.id === "culture" ? festDate(it) : ""}
+      <p>${t(`${k}.desc`)}</p>
+      <h3 class="mini">${c.id === "history" ? t("common.dontMiss") : t("common.highlights")}</h3>
+      <ul class="ticks">${t(`${k}.highlights`).map(h => `<li>${h}</li>`).join("")}</ul>
+      ${note ? `<p class="note">${note}</p>` : ""}
+      ${actions(name, c.id, it.id)}
+    </div>
+  </article>`;
+}
+
+function countdownHTML(c) {
+  const fests = c.items.map(it => ({ it, d: nextDate(it) }));
+  const upcoming = fests.filter(f => f.d).sort((a, b) => a.d - b.d);
+  const first = upcoming[0] || fests[0];
+  const unit = (u, key) => `<div class="cd-unit"><b data-cd="${u}">00</b><span>${t("countdown." + key)}</span></div>`;
+  return `
+  <section class="countdown" data-countdown aria-labelledby="cd-title">
+    <div class="countdown-media">${img(first.it.file, { w: 1280, alt: "", cls: "cd-img" })}</div>
+    <div class="countdown-inner">
+      <div class="kicker"><span class="pulse" aria-hidden="true"></span>${t("countdown.kicker")}</div>
+      <h2 id="cd-title" data-cd-title>${t("countdown.to", { name: itemName(c.id, first.it.id) })}</h2>
+      <div class="cd-clock" role="timer" aria-live="off">${unit("d", "days")}${unit("h", "hours")}${unit("m", "minutes")}${unit("s", "seconds")}</div>
+      <p class="cd-date" data-cd-date></p>
+      <div class="cd-chips" role="group" aria-label="${esc(t("countdown.choose"))}">
+        ${fests.map(f => `<button type="button" class="cd-chip" data-fest="${f.it.id}" aria-pressed="${f.it.id === first.it.id}">
+          <strong>${itemName(c.id, f.it.id)}</strong><small>${f.d ? relDays(f.d) : t("countdown.tba")}</small></button>`).join("")}
+      </div>
+    </div>
+  </section>`;
+}
+function initCountdown() {
+  const box = $("[data-countdown]");
+  if (!box) return;
+  const c = categories.find(x => x.id === "culture");
+  let sel = $(".cd-chip[aria-pressed=true]", box).dataset.fest;
+  const units = { d: $('[data-cd="d"]', box), h: $('[data-cd="h"]', box), m: $('[data-cd="m"]', box), s: $('[data-cd="s"]', box) };
+  function tick() {
+    const it = c.items.find(x => x.id === sel), d = nextDate(it);
+    let ms = d ? Math.max(0, d - Date.now()) : 0;
+    const v = { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
+    for (const k in units) units[k].textContent = k === "d" ? numFmt(v.d) : pad2(v[k]);
+    $("[data-cd-date]", box).innerHTML = d ? `${ico.cal}${dateFmt(d)}${ms === 0 ? ` · <b>${t("countdown.today")}</b>` : ""}` : `${ico.cal}${t("countdown.tba")}`;
+  }
+  $(".cd-chips", box).onclick = e => {
+    const b = e.target.closest(".cd-chip");
+    if (!b) return;
+    sel = b.dataset.fest;
+    $$(".cd-chip", box).forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("[data-cd-title]", box).textContent = t("countdown.to", { name: itemName("culture", sel) });
+    const im = $(".cd-img", box), it = c.items.find(x => x.id === sel);
+    im.classList.remove("broken"); im.src = commons(it.file, 1280);
+    tick();
+  };
+  tick();
+  const timer = setInterval(tick, 1000);
+  onCleanup(() => clearInterval(timer));
+}
+
+function spotHTML(c) {
+  const card = key => {
+    const k = `cats.adventure.spot.${key}`, name = t(`${k}.name`);
+    return `
+    <article class="spot-card" id="${key}">
+      <div class="spot-media">${img(c.spot[key], { alt: strip(name) })}</div>
+      <div class="spot-body">
+        <h3>${name}</h3>
+        <p>${t(`${k}.what`)}</p>
+        <dl><dt>${t("common.where")}</dt><dd>${t(`${k}.where`)}</dd><dt>${t("common.season")}</dt><dd>${t(`${k}.season`)}</dd></dl>
+        <ul class="ticks">${t(`${k}.highlights`).map(h => `<li>${h}</li>`).join("")}</ul>
+        ${actions(name, "adventure", key)}
+      </div>
+    </article>`;
+  };
+  return `
+  <section class="spot">
+    <div class="spot-bg">${img(c.spot.file, { w: 1280, alt: "" })}</div>
+    <div class="spot-inner">
+      <div class="kicker">${t("cats.adventure.spot.kicker")}</div>
+      <h2 class="title">${t("cats.adventure.spot.title")}</h2>
+      <p class="lead">${t("cats.adventure.spot.intro")}</p>
+      <div class="spot-grid">${card("surfing")}${card("windsurfing")}</div>
+    </div>
+  </section>`;
+}
+
+function catPage(c) {
+  const k = `cats.${c.id}`;
+  let body = "";
+  if (c.id === "culture") body += countdownHTML(c);
+  if (c.id === "adventure") body += spotHTML(c);
+  if (c.id === "wildlife") {
+    const land = c.items.filter(i => !i.sea), sea = c.items.filter(i => i.sea);
+    body += land.map((it, i) => itemRow(c, it, i)).join("");
+    body += `<h2 class="subhead"><span>${t("cats.wildlife.sea")}</span></h2>`;
+    body += sea.map((it, i) => itemRow(c, it, i + land.length)).join("");
+  } else {
+    body += c.items.map((it, i) => itemRow(c, it, i)).join("");
+  }
+  const others = categories.filter(x => x.id !== c.id);
+  return `
+  <section class="cat-hero">
+    ${img(c.file, { w: 1280, fb: c.fb, alt: "", cls: "cat-hero-img", eager: true })}
+    <div class="cat-hero-copy">
+      <a class="crumb" href="#explore">${ico.arrow}${t("common.allCategories")}</a>
+      <div class="kicker">${t(`${k}.eyebrow`)}</div>
+      <h1>${catName(c.id)}</h1>
+      <p>${t(`${k}.summary`)}</p>
+    </div>
+  </section>
+  <div class="page-body">
+    ${catNav(c.id)}
+    <p class="lead big">${t(`${k}.intro`)}</p>
+    ${body}
+    <section class="more">
+      <div class="kicker">${t("common.explore")}</div>
+      ${catCards(others)}
+    </section>
+  </div>`;
+}
+
+/* ================= MEMORABLE DAYS ================= */
+function memorable() {
+  const occ = { birthday: ico.cake, anniversary: ico.heart, proposal: ico.rings, welcome: ico.plane };
+  const pics = gallery.filter(g => g.cat === "celebrations");
+  return `
+  <section class="page mem">
+    <div class="mem-hero">
+      <div>
+        <div class="kicker">${t("memorable.kicker")}</div>
+        <h1>${t("memorable.title")}</h1>
+        <p class="intro">${t("memorable.intro")}</p>
+        <div class="row">
+          <a class="btn" href="${waLink(t("memorable.wa"))}" target="_blank" rel="noopener">${ico.wa}${t("memorable.cta")}</a>
+          <a class="btn ghost" href="#plan/celebration">${t("nav.plan")}</a>
+        </div>
+      </div>
+      ${islandHTML("big")}
+    </div>
+
+    <div class="kicker">${t("memorable.occKicker")}</div>
+    <div class="occ-grid">${Object.keys(occ).map(k => `
+      <article class="occ"><span class="occ-ico">${occ[k]}</span><h2>${t(`memorable.occasions.${k}.name`)}</h2><p>${t(`memorable.occasions.${k}.text`)}</p></article>`).join("")}
+    </div>
+
+    <div class="kicker">${t("memorable.stepsKicker")}</div>
+    <ol class="steps">${["1", "2", "3"].map(s => `
+      <li><b>${numFmt(Number(s))}</b><div><h3>${t(`memorable.steps.${s}.name`)}</h3><p>${t(`memorable.steps.${s}.text`)}</p></div></li>`).join("")}
+    </ol>
+
+    <div class="kicker">${t("memorable.photosKicker")}</div>
+    <div class="masonry" data-gallery-list="celebrations">${pics.map((g, i) => tile(g, i)).join("")}</div>
+
+    <div class="cta-band">
+      <h2>${t("home.memTitle")}</h2>
+      <a class="btn" href="${waLink(t("memorable.wa"))}" target="_blank" rel="noopener">${ico.wa}${t("memorable.cta")}</a>
+    </div>
+  </section>`;
+}
+
+/* ================= GALLERY ================= */
+const caption = g => (g.id ? dig(I18N[lang], `gallery.captions.${g.id}`) || dig(I18N.en, `gallery.captions.${g.id}`) : "") || g.caption || "";
+const galleryCats = ["celebrations", "welcomes", "tours", "feedback", "videos"];
+function tile(g, i) {
+  const isVideo = g.type === "video";
+  const thumb = isVideo ? (g.poster || "") : (g.thumb || g.src);
+  return `<button type="button" class="tile${isVideo ? " is-video" : ""}" data-index="${i}" aria-label="${esc(caption(g) || t("gallery.open"))}">
+    ${thumb ? `<img src="${thumb}" alt="" loading="lazy" style="object-position:${g.pos || "50% 50%"}">` : `<video src="${g.src}" muted preload="metadata" playsinline></video>`}
+    ${isVideo ? `<span class="play" aria-hidden="true">${ico.play}</span>` : ""}
+    ${caption(g) ? `<span class="tile-cap">${esc(caption(g))}</span>` : ""}
+  </button>`;
+}
+function galleryPage(filter) {
+  const present = galleryCats.filter(c => gallery.some(g => g.cat === c || (c === "videos" && g.type === "video")));
+  const f = present.includes(filter) ? filter : "all";
+  const list = galleryList(f);
+  const chips = ["all", ...present].map(c =>
+    `<a class="filter" href="#gallery${c === "all" ? "" : "/" + c}"${c === f ? ' aria-current="page"' : ""}>${t("gallery.filters." + c)}</a>`).join("");
+  return page(t("gallery.kicker"), t("gallery.title"), `
+    <p class="intro">${t("gallery.intro")}</p>
+    <nav class="chips" aria-label="${esc(t("gallery.kicker"))}">${chips}</nav>
+    ${list.length ? `<div class="masonry" data-gallery-list="${f}">${list.map((g, i) => tile(g, i)).join("")}</div>` : `<p class="empty">${t("gallery.empty")}</p>`}`, "gallery-page");
+}
+function galleryList(f) {
+  if (f === "all") return gallery;
+  if (f === "videos") return gallery.filter(g => g.type === "video" || g.cat === "videos");
+  return gallery.filter(g => g.cat === f);
+}
+function initGalleryTiles() {
+  $$("[data-gallery-list]").forEach(box => {
+    const list = galleryList(box.dataset.galleryList);
+    box.onclick = e => {
+      const b = e.target.closest(".tile");
+      if (b) openLightbox(list, Number(b.dataset.index), b);
+    };
+  });
+}
+
+/* lightbox */
+let lb = null, lbList = [], lbIndex = 0, lbOpener = null;
+function ensureLightbox() {
+  if (lb) return lb;
+  lb = document.createElement("div");
+  lb.className = "lightbox";
+  lb.setAttribute("role", "dialog");
+  lb.setAttribute("aria-modal", "true");
+  lb.innerHTML = `
+    <button type="button" class="lb-close" data-lb="close"></button>
+    <button type="button" class="lb-nav lb-prev" data-lb="prev"></button>
+    <figure class="lb-figure"><div class="lb-media"></div><figcaption><span class="lb-cap"></span><span class="lb-count"></span></figcaption></figure>
+    <button type="button" class="lb-nav lb-next" data-lb="next"></button>`;
+  document.body.append(lb);
+  lb.addEventListener("click", e => {
+    const a = e.target.closest("[data-lb]");
+    if (a) { const k = a.dataset.lb; if (k === "close") closeLightbox(); else showLb(lbIndex + (k === "next" ? 1 : -1)); }
+    else if (e.target === lb) closeLightbox();
+  });
+  lb.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") showLb(lbIndex + (isRTL() ? -1 : 1));
+    if (e.key === "ArrowLeft") showLb(lbIndex + (isRTL() ? 1 : -1));
+    if (e.key === "Tab") { /* keep focus inside */
+      const f = $$("button", lb); const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  let x0 = null;
+  lb.addEventListener("pointerdown", e => (x0 = e.clientX));
+  lb.addEventListener("pointerup", e => {
+    if (x0 == null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) showLb(lbIndex + ((dx < 0) !== isRTL() ? 1 : -1));
+  });
+  return lb;
+}
+function openLightbox(list, i, opener) {
+  ensureLightbox();
+  lbList = list; lbOpener = opener;
+  $("[data-lb=close]", lb).innerHTML = ico.close; $("[data-lb=close]", lb).setAttribute("aria-label", t("gallery.close"));
+  $("[data-lb=prev]", lb).innerHTML = ico.chevL; $("[data-lb=prev]", lb).setAttribute("aria-label", t("gallery.prev"));
+  $("[data-lb=next]", lb).innerHTML = ico.chevR; $("[data-lb=next]", lb).setAttribute("aria-label", t("gallery.next"));
+  lb.hidden = false;
+  requestAnimationFrame(() => lb.classList.add("open"));
+  document.body.classList.add("menu-open");
+  showLb(i);
+  $("[data-lb=close]", lb).focus();
+}
+function showLb(i) {
+  const n = lbList.length;
+  lbIndex = (i + n) % n;
+  const g = lbList[lbIndex], box = $(".lb-media", lb);
+  box.innerHTML = g.type === "video"
+    ? `<video src="${g.src}"${g.poster ? ` poster="${g.poster}"` : ""} controls playsinline autoplay></video>`
+    : `<img src="${g.src}" alt="${esc(caption(g))}">`;
+  $(".lb-cap", lb).textContent = caption(g);
+  $(".lb-count", lb).textContent = t("gallery.of", { i: numFmt(lbIndex + 1), n: numFmt(n) });
+  lb.setAttribute("aria-label", caption(g) || t("gallery.kicker"));
+  $$(".lb-nav", lb).forEach(b => (b.hidden = n < 2));
+}
+function closeLightbox() {
+  if (!lb) return;
+  lb.classList.remove("open");
+  $(".lb-media", lb).innerHTML = "";
+  document.body.classList.remove("menu-open");
+  setTimeout(() => (lb.hidden = true), 250);
+  lbOpener?.focus();
+}
+
+/* ================= OTHER PAGES ================= */
+function journeysPage() {
+  return page(t("journeys.kicker"), t("journeys.title"), `<p class="intro">${t("journeys.intro")}</p>` +
+    journeys.map((j, i) => {
+      const k = `journeys.trips.${j.id}`;
+      return `<article class="item${i % 2 ? " flip" : ""}">
+        <div class="item-media">${img(j.file, { fb: j.fb, alt: strip(t(k + ".title")) })}</div>
+        <div class="item-body"><span class="meta">${t(k + ".days")} · ${t("journeys.route")}</span><h2>${t(k + ".title")}</h2>
+        <p><strong>${t(k + ".stops")}</strong></p><p>${t(k + ".text")}</p>
+        <div class="item-actions"><a class="btn" href="#plan/${j.id}">${t("journeys.cta")}</a></div></div>
+      </article>`;
+    }).join(""));
+}
+
+function about() {
+  return page(t("about.kicker"), t("about.title"), `
+    <div class="brand-story">
+      <img src="logo.webp" alt="Travel With Tivanka">
+      <div><p>${t("about.p1")}</p><p>${t("about.p2")}</p><a class="btn" href="#contact">${t("about.cta")}</a></div>
+    </div>`);
+}
+
+function contact() {
+  return page(t("contact.kicker"), t("contact.title"), `
+    <p class="intro">${t("contact.intro")}</p>
+    <div class="contact-grid">
+      <article class="contact-card"><h2>${t("contact.whatsapp")}</h2><p dir="ltr">+94 77 447 0090</p><a class="btn" href="${waLink(t("wa.general"))}" target="_blank" rel="noopener">${ico.wa}${t("common.chatWhatsapp")}</a></article>
+      <article class="contact-card"><h2>${t("contact.facebook")}</h2><p>Travel With Tivanka</p><a class="btn" href="${facebookPage}" target="_blank" rel="noopener">${t("common.viewFacebook")}</a></article>
+    </div>
+    <a class="textlink" href="#plan">${t("contact.brief")}</a>`);
+}
+
+function planOptions() {
+  const opt = (v, label) => ({ v, label: strip(label) });
+  const groups = [
+    { label: t("nav.journeys"), opts: journeys.map(j => opt(j.id, t(`journeys.trips.${j.id}.title`))) },
+    ...categories.map(c => ({
+      label: catName(c.id),
+      opts: [opt(c.id, catName(c.id)),
+        ...(c.spot ? ["surfing", "windsurfing"].map(s => opt(s, t(`cats.adventure.spot.${s}.name`))) : []),
+        ...c.items.map(it => opt(it.id, itemName(c.id, it.id)))]
+    }))
+  ];
+  return groups;
+}
+function plan(pick) {
+  const groups = planOptions();
+  const all = groups.flatMap(g => g.opts);
+  const selected = all.find(o => o.v === pick) ? pick : pick === "celebration" ? "celebration" : "help";
+  const o = (v, label) => `<option value="${esc(label)}"${v === selected ? " selected" : ""}>${esc(label)}</option>`;
+  return page(t("plan.kicker"), t("plan.title"), `<div class="plan"><p class="intro">${t("plan.intro")}</p>
+    <form><div class="fields">
+      <label>${t("plan.name")}<input name="guest" required maxlength="80" autocomplete="given-name"></label>
+      <label>${t("plan.month")}<input type="month" name="month"></label>
+      <label>${t("plan.guests")}<input type="number" name="guests" value="2" min="1" max="100" required></label>
+      <label>${t("plan.interest")}<select name="route">
+        ${o("help", t("plan.help"))}${o("celebration", t("plan.celebration"))}
+        ${groups.map(g => `<optgroup label="${esc(g.label)}">${g.opts.map(x => o(x.v, x.label)).join("")}</optgroup>`).join("")}
+      </select></label>
+    </div><button class="btn">${t("plan.submit")}</button></form>
+    <div id="result" hidden aria-live="polite"><h2>${t("plan.result")}</h2><pre></pre>
+      <div class="row"><a class="btn" download="Sri-Lanka-trip-brief.txt">${t("plan.save")}</a><a class="btn ghost" target="_blank" rel="noopener" id="share">${ico.wa}${t("plan.send")}</a></div></div></div>`);
+}
+function setupPlan() {
+  const form = $("form", main), result = $("#result", main);
+  if (!form) return;
+  form.oninput = () => (result.hidden = true);
+  form.onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const brief = t("plan.brief", { name: f.get("guest").trim(), interest: f.get("route"), guests: f.get("guests"), month: f.get("month") || t("plan.flexible") });
+    $("pre", result).textContent = brief;
+    $("[download]", result).href = "data:text/plain;charset=utf-8," + encodeURIComponent(brief);
+    $("#share", result).href = waLink(brief);
+    result.hidden = false;
+    result.scrollIntoView({ block: "nearest" });
+  };
+}
+
+function creditFiles() {
+  const files = new Map();
+  const add = f => f && files.set(f, true);
+  categories.forEach(c => { add(c.file); c.items.forEach(it => add(it.file)); if (c.spot) { add(c.spot.file); add(c.spot.surfing); add(c.spot.windsurfing); } });
+  journeys.forEach(j => add(j.file));
+  return [...files.keys()];
+}
+function credits() {
+  const files = creditFiles();
+  return page(t("credits.kicker"), t("credits.title"), `<p class="intro">${t("credits.intro")}</p>
+    <ul class="photo-credits">${files.map(f => `
+      <li data-file="${esc(f)}"><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace(/_/g, " ").replace(/\.\w+$/, ""))}</a>
+      <span class="credit-meta">${t("credits.loading")}</span></li>`).join("")}</ul>`);
+}
+async function loadCredits() {
+  const files = creditFiles();
+  for (let i = 0; i < files.length; i += 45) {
+    const chunk = files.slice(i, i + 45);
+    const url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl&titles=" +
+      encodeURIComponent(chunk.map(f => "File:" + f.replace(/_/g, " ")).join("|"));
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      for (const p of Object.values(data.query.pages)) {
+        const m = p.imageinfo && p.imageinfo[0].extmetadata;
+        const li = $$(".photo-credits li").find(l => l.dataset.file.replace(/_/g, " ") === p.title.replace(/^File:/, ""));
+        if (!li) continue;
+        const meta = $(".credit-meta", li);
+        if (!m) { meta.textContent = ""; continue; }
+        const author = strip(m.Artist ? m.Artist.value : "").trim();
+        const lic = m.LicenseShortName ? m.LicenseShortName.value : "";
+        meta.innerHTML = `${author ? esc(author) + " · " : ""}${m.LicenseUrl ? `<a href="${esc(m.LicenseUrl.value)}" target="_blank" rel="noopener">${esc(lic)}</a>` : esc(lic)}`;
+      }
+    } catch (_) {
+      $$(".photo-credits .credit-meta").forEach(m => { if (m.textContent === t("credits.loading")) m.innerHTML = `<a href="${$("a", m.parentNode).href}" target="_blank" rel="noopener">${t("credits.view")}</a>`; });
+    }
+  }
+}
+
+/* ================= router ================= */
+function render() {
+  runCleanups();
+  if (!window.I18N || !I18N[lang]) return;
+  const [pg, arg] = location.hash.slice(1).split("/");
+  const cat = pg === "explore" && categories.find(c => c.id === arg);
+  const legacy = { destinations: "explore", place: "explore", experiences: "explore" };
+  const view = legacy[pg] || pg || "home";
+  let html, title, key = view;
+  switch (view) {
+    case "explore": html = cat ? catPage(cat) : explore(); title = cat ? catName(cat.id) : t("nav.explore"); break;
+    case "memorable": html = memorable(); title = t("nav.memorable"); break;
+    case "gallery": html = galleryPage(arg); title = t("nav.gallery"); break;
+    case "journeys": html = journeysPage(); title = t("nav.journeys"); break;
+    case "about": html = about(); title = t("nav.about"); break;
+    case "contact": html = contact(); title = t("nav.contact"); break;
+    case "plan": html = plan(arg); title = t("nav.plan"); break;
+    case "credits": html = credits(); title = t("footer.credits"); break;
+    default: key = "home"; html = home(); title = t("common.srilanka");
+  }
+  menuState(false);
+  document.body.classList.toggle("home", key === "home");
+  document.body.classList.toggle("has-banner", key === "explore" && !!cat);
+  main.innerHTML = html;
+  document.title = `${strip(title)} · Travel With Tivanka`;
+  $$("a", nav).forEach(a => {
+    if (a.hash === "#" + key) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  main.classList.remove("enter");
+  if (key !== "home") { void main.offsetWidth; main.classList.add("enter"); }
+  window.scrollTo(0, 0);
+  if (key === "home") initHero();
+  initIslands();
+  initCountdown();
+  initGalleryTiles();
+  if (key === "plan") setupPlan();
+  if (key === "credits") loadCredits();
+}
+$(".skip").onclick = e => { e.preventDefault(); main.focus(); };
+window.addEventListener("hashchange", () => { closeLightbox(); render(); main.focus({ preventScroll: true }); });
+setLang(detectLang(), false);
