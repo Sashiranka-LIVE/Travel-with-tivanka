@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202x"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202z"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -863,7 +863,7 @@ function journeysPage() {
 function about() {
   return page(t("about.kicker"), t("about.title"), `
     <div class="brand-story">
-      <div class="brand-panel"><img src="logo.svg" alt="Travel With Tivanka"></div>
+      <figure class="brand-card"><img src="images/business-card.jpg" alt="Travel With Tivanka — travel agent and tour operator, Sri Lanka. Phone +94 77 447 0090" width="1844" height="853" loading="lazy"></figure>
       <div><p>${t("about.p1")}</p><p>${t("about.p2")}</p><a class="btn" href="#contact">${t("about.cta")}</a></div>
     </div>`);
 }
@@ -873,6 +873,7 @@ function contact() {
     <p class="intro">${t("contact.intro")}</p>
     <div class="contact-grid">
       <article class="contact-card"><h2>${t("contact.whatsapp")}</h2><p dir="ltr">+94 77 447 0090</p><a class="btn" href="${waLink(t("wa.general"))}" target="_blank" rel="noopener">${ico.wa}${t("common.chatWhatsapp")}</a></article>
+      <article class="contact-card"><h2>${t("contact.email")}</h2><p dir="ltr">tivankat@gmail.com</p><a class="btn" href="mailto:tivankat@gmail.com?subject=${encodeURIComponent(t("contact.emailSubject"))}">${t("contact.emailBtn")}</a></article>
       <article class="contact-card"><h2>${t("contact.facebook")}</h2><p>Travel With Tivanka</p><a class="btn" href="${facebookPage}" target="_blank" rel="noopener">${t("common.viewFacebook")}</a></article>
     </div>
     <a class="textlink" href="#plan">${t("contact.brief")}</a>`);

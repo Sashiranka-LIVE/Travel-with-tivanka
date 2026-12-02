@@ -1079,3 +1079,14 @@ main.enter>*{animation-duration:.35s}
 @media (max-width:860px){.hdr-sign img{height:24px}}
 @media (max-width:370px){.hdr-sign{display:none}}
 .ld-sign{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,255,255,.55))}
+
+/* about: business card */
+.brand-story{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.brand-card{margin:0;border-radius:22px;overflow:hidden;border:1px solid rgba(232,196,115,.35);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.brand-card img{display:block;width:100%;height:auto}
+@media (max-width:860px){.brand-story{grid-template-columns:1fr}.brand-card{border-radius:16px}}
+/* loader signature: a little larger, fully opaque */
+.ld-sign{width:clamp(62px,6vw,96px);animation:none;opacity:1}
+.loader.leaving .ld-sign{opacity:0;transition:opacity .4s}
+
+.contact-grid{max-width:1200px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}

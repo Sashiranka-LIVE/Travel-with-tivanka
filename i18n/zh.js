@@ -634,7 +634,10 @@ I18N["zh"] = {
   "intro": "告诉我们你的出行日期、同行人数和想要的体验。如果希望把所有信息汇总在一条消息里，可以使用行程规划工具。",
   "whatsapp": "WhatsApp",
   "facebook": "Facebook",
-  "brief": "生成行程需求"
+  "brief": "生成行程需求",
+  "email": "电子邮件",
+  "emailBtn": "发送邮件",
+  "emailSubject": "斯里兰卡旅行咨询"
  },
  "plan": {
   "kicker": "行程规划",

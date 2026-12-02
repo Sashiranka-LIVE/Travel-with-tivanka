@@ -634,7 +634,10 @@ I18N["en"] = {
   "intro": "Send your travel dates, group size and the experiences you'd like. Use the trip planner if you want to put everything in one message.",
   "whatsapp": "WhatsApp",
   "facebook": "Facebook",
-  "brief": "Create a trip brief"
+  "brief": "Create a trip brief",
+  "email": "Email",
+  "emailBtn": "Send an email",
+  "emailSubject": "Sri Lanka trip enquiry"
  },
  "plan": {
   "kicker": "Trip planner",
