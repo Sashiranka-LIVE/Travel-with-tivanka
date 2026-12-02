@@ -1078,3 +1078,4 @@ main.enter>*{animation-duration:.35s}
 .hdr-sign img{display:block;height:30px;width:auto}
 @media (max-width:860px){.hdr-sign img{height:24px}}
 @media (max-width:370px){.hdr-sign{display:none}}
+.ld-sign{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,255,255,.55))}
