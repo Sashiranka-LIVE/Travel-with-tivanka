@@ -1071,3 +1071,10 @@ main.enter>*{animation-duration:.35s}
 /* loader signature: smaller, bottom left */
 .ld-sign{width:clamp(48px,4.6vw,76px);right:auto;left:clamp(16px,3vw,44px)}
 [dir=rtl] .ld-sign{left:auto;right:clamp(16px,3vw,44px)}
+
+/* header: developer signature after the social icons */
+.hdr-sign{display:block;flex:none;opacity:.9;transition:opacity .2s}
+.hdr-sign:hover{opacity:1}
+.hdr-sign img{display:block;height:30px;width:auto}
+@media (max-width:860px){.hdr-sign img{height:24px}}
+@media (max-width:370px){.hdr-sign{display:none}}
