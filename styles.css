@@ -393,7 +393,7 @@ h2.title i,.page h1 i,.cta h2 i,.cta-band h2 i{font-style:normal;color:var(--gol
 .credit-meta a{color:var(--muted)!important;text-decoration:underline}
 
 /* footer */
-.site-footer{display:flex;align-items:center;gap:20px 40px;flex-wrap:wrap;padding:32px var(--pad);border-top:1px solid var(--line);background:#0A1126}
+.site-footer{display:flex;align-items:center;gap:20px 40px;flex-wrap:wrap;padding:32px var(--pad);border-top:1px solid var(--line);background:#000}
 .footer-brand .logo-svg{height:64px;filter:none}
 .footer-links{display:flex;gap:24px;flex-wrap:wrap;margin-inline-end:auto}
 .footer-links a{font:500 12px/1 var(--body);letter-spacing:var(--track);text-transform:var(--caps);color:var(--muted)}
@@ -985,3 +985,49 @@ main.enter>*{animation-duration:.35s}
 .ld-feathers{transition:opacity .8s ease .15s}
 .loader.formed .ld-feathers{opacity:0}
 .ld-mark .ld-logo{filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+
+/* footer: black bar with developer identity */
+.site-footer{background:#000}
+.dev-credit{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font:500 13px/1 var(--body);opacity:.85;transition:opacity .2s}
+.dev-credit:hover{opacity:1}
+.dev-credit img{height:34px;width:auto}
+.dev-credit b{font-weight:600;color:#fff;letter-spacing:.02em}
+@media (max-width:860px){.site-footer{flex-direction:column;align-items:flex-start;gap:18px}.copy{order:3}.dev-credit{order:4}}
+/* loader: developer signature, bottom right */
+.ld-sign{position:absolute;z-index:5;right:clamp(16px,3vw,44px);bottom:clamp(14px,3svh,36px);width:clamp(90px,10vw,150px);height:auto;opacity:0;animation:ldop .8s ease 1s forwards}
+[dir=rtl] .ld-sign{right:auto;left:clamp(16px,3vw,44px)}
+.loader.still .ld-sign{opacity:1;animation:none}
+
+/* ================= Loader v4: big, high-contrast feather TRAVEL ================= */
+.ld-text{gap:clamp(6px,1.2vw,16px)}
+.ld-title{font-size:clamp(46px,8vw,128px)}
+.ld-word{width:min(900px,90vw);line-height:0}
+.ld-word .ld-travel{display:block;width:100%;height:auto;opacity:0;transform:scale(.96);transition:opacity .6s ease,transform .9s cubic-bezier(.34,1.56,.64,1)}
+.loader.formed .ld-word .ld-travel{opacity:1;transform:none}
+.loader.still .ld-word .ld-travel{opacity:1;transform:none}
+.ld-mark{width:min(380px,70vw)}
+.ld-line{display:block;width:100%;height:auto;overflow:visible}
+.ld-shade{background:radial-gradient(ellipse 70% 56% at 50% 50%,rgba(255,255,255,.8),rgba(255,255,255,.45) 55%,rgba(255,255,255,.05) 100%)}
+.ld-sign{opacity:0}
+@media (max-width:600px){.ld-word{width:92vw}.ld-mark{width:74vw}}
+
+/* ================= Poya calendar: real rotating 3D moons ================= */
+.poya-cal{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,rgba(255,212,0,.08),transparent 60%),#050505}
+.poya-cal::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.7;background-image:
+  radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 62%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 30%,#fff,transparent),
+  radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1px 1px at 72% 48%,#fff,transparent),radial-gradient(1.5px 1.5px at 86% 22%,#fff,transparent),
+  radial-gradient(1px 1px at 92% 70%,#fff,transparent),radial-gradient(1px 1px at 6% 82%,#fff,transparent),radial-gradient(1px 1px at 52% 86%,#fff,transparent),radial-gradient(1px 1px at 36% 8%,#fff,transparent);
+  animation:twinkle2 6s ease-in-out infinite alternate}
+@keyframes twinkle2{from{opacity:.35}to{opacity:.8}}
+.moon{width:clamp(50px,4.6vw,70px);height:clamp(50px,4.6vw,70px);margin-bottom:8px;position:relative}
+.moon3d{position:absolute;inset:0;border-radius:50%;background:#bdbdbd var(--tex) 0 50%/200% 100% repeat-x;
+  animation:moonspin 26s linear infinite;
+  box-shadow:inset -12px -8px 18px rgba(0,0,0,.9),inset 4px 3px 8px rgba(255,255,255,.28),0 0 22px rgba(255,255,255,.16),0 0 60px rgba(255,255,255,.06);
+  transition:transform .6s cubic-bezier(.34,1.56,.64,1),box-shadow .6s}
+.moon3d::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.22),transparent 42%),radial-gradient(circle at 72% 74%,rgba(0,0,0,.6),transparent 64%)}
+@keyframes moonspin{from{background-position:0% 50%}to{background-position:200% 50%}}
+.moon-btn:hover .moon3d{transform:scale(1.08)}
+.moon-btn[aria-pressed=true] .moon3d{transform:scale(1.22);box-shadow:inset -12px -8px 18px rgba(0,0,0,.85),inset 4px 3px 8px rgba(255,255,255,.35),0 0 26px rgba(255,212,0,.55),0 0 80px rgba(255,212,0,.25)}
+.moon-btn[aria-pressed=true] .moon svg{filter:none}
+@media (prefers-reduced-motion:reduce){.moon3d{animation:none}}
+.ld-mark{width:min(470px,74vw)}

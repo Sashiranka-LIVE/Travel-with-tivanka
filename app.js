@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202p"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202r"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -560,6 +560,7 @@ function upcomingPoyas() {
   return poyas.map(([d, name]) => ({ date: new Date(`${d}T00:00:00+05:30`), name }))
     .filter(p => p.date.getTime() + 864e5 > now).slice(0, 12);
 }
+const MOON_TEX = "Solarsystemscope_texture_2k_moon.jpg"; /* real lunar surface map, CC BY 4.0 */
 const monthKey = d => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: "Asia/Colombo" }).format(d);
 const moonSVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="crater" cx="14" cy="15" r="3.4"/><circle class="crater" cx="25" cy="24" r="4.4"/><circle class="crater" cx="23" cy="12" r="2"/><circle class="crater" cx="13" cy="26" r="1.7"/></svg>';
 function countdownHTML(c) {
@@ -573,7 +574,7 @@ function countdownHTML(c) {
     const tags = fests.filter(f => (f.d && monthKey(f.d) === monthKey(p.date)) || (!f.d && f.it.id === "esala-perahera" && p.name === "Esala"));
     return `<li class="poya" style="--lift:${(Math.sin(Math.PI * i / n) * 100).toFixed(1)}">
       <button type="button" class="moon-btn" data-sel="poya:${i}" aria-pressed="false">
-        <span class="moon">${moonSVG}</span>
+        <span class="moon"><span class="moon3d" style="animation-delay:-${(i * 2.3).toFixed(1)}s"></span></span>
         <span class="poya-mon">${mon(p.date)}</span>
         <span class="poya-name">${t("countdown.poyaName", { name: p.name })}</span>
         <span class="poya-day">${short(p.date)}</span>
@@ -583,7 +584,7 @@ function countdownHTML(c) {
   }).join("");
   const unit = (u, key) => `<div class="cd-unit"><b data-cd="${u}">00</b><span>${t("countdown." + key)}</span></div>`;
   return `
-  <section class="poya-cal" data-countdown data-first="${first ? "fest:" + first.it.id : "poya:0"}" aria-labelledby="poya-title">
+  <section class="poya-cal" style="--tex:url('${commons(MOON_TEX, 1024)}')" data-countdown data-first="${first ? "fest:" + first.it.id : "poya:0"}" aria-labelledby="poya-title">
     <h2 id="poya-title" class="title">${t("countdown.poyaTitle")}</h2>
     <p class="lead">${t("countdown.poyaIntro")}</p>
     <div class="poya-scroll"><ol class="poya-row">${cols}</ol></div>
@@ -929,6 +930,7 @@ function creditFiles() {
   const add = f => f && !/^images\//.test(f) && files.set(f, true);
   categories.forEach(c => { add(c.file); c.items.forEach(it => add(it.file)); if (c.spot) { add(c.spot.file); add(c.spot.surfing); add(c.spot.windsurfing); } });
   journeys.forEach(j => add(j.file));
+  add(MOON_TEX);
   return [...files.keys()];
 }
 function credits() {
