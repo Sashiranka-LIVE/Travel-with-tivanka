@@ -1031,3 +1031,4 @@ main.enter>*{animation-duration:.35s}
 .moon-btn[aria-pressed=true] .moon svg{filter:none}
 @media (prefers-reduced-motion:reduce){.moon3d{animation:none}}
 .ld-mark{width:min(470px,74vw)}
+.ld-sign{width:clamp(64px,6.5vw,104px)}
