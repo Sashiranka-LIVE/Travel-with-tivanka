@@ -42,7 +42,7 @@ const categories = [
     { id: "adams-peak", file: "The_Great_Adam's_peak.jpg" },
     { id: "diyaluma", file: "DIYALUMA_WATERFALL.jpg" }
   ]},
-  { id: "adventure", file: "Panama,_Beach,_2025-07_CN-01.jpg", pos: "55% 50%",
+  { id: "adventure", file: "දඹුල්ල.jpg", pos: "50% 55%",
     spot: { file: "Beach_of_Arugam_Bay.jpg", surfing: "images/adventure-surfboards.jpg", windsurfing: "Kitesurfing.JPG" },
     items: [
     { id: "rafting", file: "KitulgalaRafting-March2013-02.JPG" },

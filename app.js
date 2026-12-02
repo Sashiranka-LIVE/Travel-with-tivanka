@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202m"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202n"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -993,6 +993,8 @@ function render() {
   main.classList.remove("enter");
   if (key !== "home") { void main.offsetWidth; main.classList.add("enter"); }
   window.scrollTo(0, 0);
+  const banner = $(".cat-hero-img", main);
+  if (banner) { const ok = () => banner.classList.add("ready"); banner.complete && banner.naturalWidth ? ok() : (banner.onload = ok, banner.onerror = ok); }
   if (key === "home") initHero();
   initMemos();
   initCountdown();
