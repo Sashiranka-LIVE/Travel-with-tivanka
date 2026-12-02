@@ -849,3 +849,43 @@ h2.title i,.page h1 i,.cta h2 i,.cta-band h2 i,.ms-copy h1 i,.cat-hero h1 i{colo
   .hero .rail{margin-top:auto}
   .hero-head .head-sub{margin-top:20px}
 }
+
+/* ================= Round 10: iOS-style crystal glass cards ================= */
+.hero .bg-next{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.hero .rail{perspective:none;align-items:flex-end;padding-top:40px}
+.hero .rcard,.hero .rcard.lead{flex:0 0 var(--cw);aspect-ratio:3/4.5;transition:none}
+.hero .rcard::after,.hero .rcard.lead::after{display:none}
+.rcard .rc-in,[dir=rtl] .rcard .rc-in,.rcard.lead .rc-in,[dir=rtl] .rcard.lead .rc-in{
+  display:flex;flex-direction:column;gap:0;padding:7px;border-radius:26px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 18px 40px rgba(4,10,26,.38);
+  transform:translateY(0) scale(.94);transform-origin:50% 100%;
+  transition:transform .8s cubic-bezier(.2,.9,.24,1.12),background .6s,box-shadow .6s}
+.rcard .rc-in::before,.rcard .rc-in::after,.rcard.lead .rc-in::after{display:none}
+.rcard.lead .rc-in,[dir=rtl] .rcard.lead .rc-in{transform:translateY(-14px) scale(1.08);background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.06),0 26px 56px rgba(4,10,26,.5)}
+.rcard:hover .rc-in,[dir=rtl] .rcard:hover .rc-in{transform:translateY(-6px) scale(.96)}
+.rcard.lead:hover .rc-in,[dir=rtl] .rcard.lead:hover .rc-in{transform:translateY(-18px) scale(1.08)}
+.rc-photo{position:relative;display:block;flex:1 1 auto;min-height:0;border-radius:20px;overflow:hidden;background:#1A2440}
+.rc-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--grade);transition:none}
+.rcard:hover .rc-in img{transform:none}
+.rc-photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(165deg,rgba(255,190,110,.2),transparent 45%,rgba(14,32,70,.35));mix-blend-mode:soft-light}
+.rcard .rc-body{position:static;flex:none;display:grid;gap:3px;padding:10px 7px 5px;inset:auto}
+.rc-top{display:flex;align-items:center;gap:7px;min-width:0}
+.rcard .rc-ico{width:18px;height:18px;margin:0;flex:none;opacity:.9}
+.rc-body small{font-size:clamp(10px,.72vw,11.5px);line-height:1.25;color:rgba(255,255,255,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .rc-body strong,.rcard:not(.lead) .rc-body strong,.rcard.lead .rc-body strong{font-size:calc(clamp(20px,1.8vw,28px)*var(--ds,1));text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:860px){
+  .hero .rail{padding-top:34px}
+  .rcard .rc-in,.rcard.lead .rc-in{padding:6px;border-radius:22px}
+  .rc-photo{border-radius:17px}
+  .rcard .rc-body strong,.rcard.lead .rc-body strong{font-size:calc(20px*var(--ds,1))}
+}
+@media (prefers-reduced-motion:reduce){.rcard .rc-in{transition:none}}
+.hero .rail{padding-inline-start:6px}
+.rcard.lead .rc-in{transform-origin:0 100%}
+[dir=rtl] .rcard.lead .rc-in{transform-origin:100% 100%}
+.hero .rcard.lead{margin-inline-end:calc(var(--cw)*.08)}
+.rc-top{align-items:flex-start}
+.rc-body small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

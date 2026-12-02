@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202k"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202l"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -269,8 +269,8 @@ function home() {
       ${categories.map((x, i) => `
         <button type="button" class="rcard" data-i="${i}" aria-label="${esc(t("hero.discover", { name: catName(x.id) }))}">
           <span class="rc-in">
-            <img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async" style="object-position:${x.pos || "50% 50%"}">
-            <span class="rc-body"><span class="rc-ico">${catIcons[x.id]}</span><small>${t(`cats.${x.id}.eyebrow`)}</small><strong>${catName(x.id)}</strong></span>
+            <span class="rc-photo"><img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async" style="object-position:${x.pos || "50% 50%"}"></span>
+            <span class="rc-body"><span class="rc-top"><span class="rc-ico">${catIcons[x.id]}</span><small>${t(`cats.${x.id}.eyebrow`)}</small></span><strong>${catName(x.id)}</strong></span>
           </span>
         </button>`).join("")}
     </div>
@@ -349,60 +349,49 @@ function initHero() {
     const animate = !reduced.matches;
     const flipX = isRTL() ? -1 : 1;
 
-    const heroR = hero.getBoundingClientRect();
-    const before = new Map(cardEls.map(el => [el, el.hidden ? null : el.getBoundingClientRect()]));
-    const offscreen = r => !r || r.left > heroR.right - 24 || r.right < heroR.left + 24;
-    let origin = before.get(cardEls[target]);
-    if (offscreen(origin)) origin = before.get(cardEls[cur]) || origin;
-
-    const radius = getComputedStyle(cardEls[0]).borderTopLeftRadius || "18px";
+    const before = new Map(cardEls.map(el => [el, el.getBoundingClientRect()]));
     cardEls.forEach(el => { el.style.transform = ""; el.style.transition = ""; });
     layout(target);
+    const SPRING = "cubic-bezier(.2,.9,.24,1.12)";   /* gentle overshoot, like iOS */
     if (animate) {
       const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
-      const lead = cardEls[target];
+      const order = el => Number(el.style.order);
       cardEls.forEach(el => {
-        if (el.hidden) return;
         const from = before.get(el), to = el.getBoundingClientRect();
-        const dx = from ? from.left - to.left : dir * flipX * (to.width + gap);
-        if (el === lead) { /* the next card pops forward with a zoom */
+        const dx = from.left - to.left, step = to.width + gap;
+        const delay = Math.min(order(el), 5) * 45;
+        if (Math.abs(dx) > step * 1.6) {
+          /* the card that was in front glides out and re-appears at the far end */
           el.animate([
-            { transform: `translateX(${dx}px) scale(.84)`, opacity: from ? .85 : 0 },
-            { transform: "translateX(0) scale(1.07)", opacity: 1, offset: .62 },
-            { transform: "none", opacity: 1 }], { duration: 850, easing: "cubic-bezier(.34,1.3,.5,1)" });
+            { transform: `translateX(${dir * flipX * step * .9}px) scale(.86)`, opacity: 0, filter: "blur(6px)" },
+            { transform: "none", opacity: 1, filter: "blur(0)" }], { duration: 900, delay: 220, easing: SPRING, fill: "backwards" });
           return;
         }
         if (Math.abs(dx) < 1) return;
-        if (Math.abs(dx) > (to.width + gap) * 1.6) { /* card wrapping round to the other end: fade it in */
-          el.animate([{ transform: `translateX(${dir * flipX * (to.width + gap)}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 700, easing: EASE });
-          return;
-        }
-        el.animate([{ transform: `translateX(${dx}px)`, opacity: from ? 1 : 0 }, { transform: "none", opacity: 1 }], { duration: 800, easing: EASE });
+        el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 900, delay, easing: SPRING, fill: "backwards" });
       });
+      /* the new front card settles: photo zooms gently into place */
+      const ph = $(".rc-photo img", cardEls[target]);
+      ph && ph.animate([{ transform: "scale(1.18)" }, { transform: "scale(1)" }], { duration: 1200, easing: "cubic-bezier(.16,1,.3,1)" });
     }
 
-    if (animate && origin) {
-      hero.classList.add("moving");
-      const g = document.createElement("div");
-      g.className = "grow";
-      g.style.backgroundImage = `url("${commons(c.file, 1280)}")`;
-      growLayer.append(g);
-      const start = { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: radius };
-      const end = { left: "0px", top: "0px", width: `${heroR.width}px`, height: `${heroR.height}px`, borderRadius: "0px" };
-      g.animate([{ ...start, filter: "var(--grade) blur(0px)" }, { ...end, filter: "var(--grade) blur(1.6px)" }], { duration: 850, easing: EASE, fill: "forwards" });
-
-      const out = copy.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 320, easing: "ease-in", fill: "forwards" });
+    if (animate) {
+      /* background: soft cross-fade with a slow settle */
+      const nx = document.createElement("img");
+      nx.className = "bg bg-next"; nx.alt = ""; nx.src = commons(c.file, 1280);
+      nx.style.objectPosition = c.pos || "50% 50%";
+      bg.after(nx);
+      try { await nx.decode(); } catch (_) { /* show anyway */ }
+      nx.animate([{ opacity: 0, transform: "scale(1.12)" }, { opacity: 1, transform: "scale(1.03)" }], { duration: 1000, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" });
+      const out = copy.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-10px)" }], { duration: 260, easing: "ease-in", fill: "forwards" });
       await out.finished;
       setText(c);
       out.cancel();
-      const rise = (el, delay) => el.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
-      rise(actions, 0);
-
-      await sleep(850 - 320);
-      bg.src = commons(c.file, 1280);
+      actions.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "cubic-bezier(.22,.61,.36,1)" });
+      await sleep(1000 - 260);
+      bg.src = nx.src;
       try { await bg.decode(); } catch (_) { /* fallback handles it */ }
-      g.remove();
-      hero.classList.remove("moving");
+      nx.remove();
     } else {
       setText(c);
       bg.src = commons(c.file, 1280);
