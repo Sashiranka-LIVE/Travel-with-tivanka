@@ -1234,3 +1234,6 @@ body.bot-open .fab-wa{opacity:0;pointer-events:none}
   body.bot-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.bot-launch .bot-ring,.bot-dot::after,.dots i{animation:none}.bot-panel,.bot-msg .bubble{animation:none}}
+
+/* hero: no progress bar / counter / pause button */
+.hero .hero-foot,.hero .hero-arrows{display:none}
