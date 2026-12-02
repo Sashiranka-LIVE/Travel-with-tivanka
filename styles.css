@@ -1095,3 +1095,14 @@ main.enter>*{animation-duration:.35s}
 /* loader signature: bottom right */
 .ld-sign{left:auto;right:clamp(16px,3vw,44px)}
 [dir=rtl] .ld-sign{right:auto;left:clamp(16px,3vw,44px)}
+
+/* loader: "Sri Lanka" — bigger, solid black, sliced through the middle */
+.ld-title{position:relative;display:grid;font:600 clamp(64px,11.5vw,184px)/1 var(--ui,Poppins),Poppins,"Heebo","Noto Sans JP","Noto Sans SC",sans-serif;letter-spacing:-.025em;color:#000;text-shadow:none}
+.ld-title .cut{grid-area:1/1;display:block;white-space:nowrap}
+.ld-title .cut-a{clip-path:inset(0 0 52% 0);animation:cutA 1s cubic-bezier(.22,1,.36,1) .7s both}
+.ld-title .cut-b{clip-path:inset(52.5% 0 0 0);transform:translateX(.045em);animation:cutB 1s cubic-bezier(.22,1,.36,1) .7s both}
+@keyframes cutA{from{opacity:0;transform:translateX(-.5em)}to{opacity:1;transform:none}}
+@keyframes cutB{from{opacity:0;transform:translateX(.6em)}to{opacity:1;transform:translateX(.045em)}}
+.loader.still .ld-title .cut{animation:none}
+@media (max-width:600px){.ld-title{font-size:clamp(52px,15vw,84px)}}
+.ld-title span.cut{filter:none;opacity:1}
