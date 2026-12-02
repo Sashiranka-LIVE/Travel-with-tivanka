@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261204j"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261204k"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -380,27 +380,41 @@ function initHero() {
     }
 
     if (animate && origin) {
-      /* 3. the photo expands from its card to fill the screen, old scene dims behind it */
+      /* 3. the card photo zooms out of its card and fills the screen. On the way it
+         takes on the background's blur, grade and zoom, so the hand-over is seamless. */
+      const nextSrc = commons(c.file, 1280);
+      const pre = new Image(); pre.src = nextSrc;
+      const ready = pre.decode().catch(() => {});
       const radius = getComputedStyle(originEl).borderTopLeftRadius || "20px";
+      const cs = getComputedStyle(bg);
+      const endFilter = cs.filter && cs.filter !== "none" ? cs.filter : "blur(0px)";
+      const li = endFilter.lastIndexOf("brightness(");
+      let startFilter = endFilter.replace(/blur\([^)]*\)/g, "blur(0px)");
+      if (li > -1) { const j = startFilter.lastIndexOf("brightness("), k = startFilter.indexOf(")", j); startFilter = startFilter.slice(0, j) + "brightness(1)" + startFilter.slice(k + 1); }
+      const mm = cs.transform.match(/matrix\(([^,]+)/), zoom = mm ? parseFloat(mm[1]) || 1 : 1;
       const g = document.createElement("div");
       g.className = "grow";
-      g.style.backgroundImage = `url("${commons(c.file, 1280)}")`;
-      g.style.backgroundPosition = c.pos || "50% 50%";
+      g.innerHTML = `<img alt="" src="${nextSrc}" style="object-position:${c.pos || "50% 50%"}">`;
       growLayer.append(g);
+      const gi = g.firstElementChild;
+      const D = 950;
       g.animate([
-        { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: radius },
-        { left: "0px", top: "0px", width: `${heroR.width}px`, height: `${heroR.height}px`, borderRadius: "0px" }], { duration: 900, easing: EASE_GROW, fill: "forwards" });
-      bg.animate([{ filter: "var(--grade) blur(1.6px) brightness(.9)" }, { filter: "var(--grade) blur(1.6px) brightness(.18)" }], { duration: 700, easing: "ease-in", fill: "forwards" });
+        { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: radius, filter: startFilter, boxShadow: "0 24px 60px rgba(0,0,0,.5)" },
+        { left: "0px", top: "0px", width: `${heroR.width}px`, height: `${heroR.height}px`, borderRadius: "0px", filter: endFilter, boxShadow: "0 0 0 rgba(0,0,0,0)" }], { duration: D, easing: EASE_GROW, fill: "forwards" });
+      gi.animate([{ transform: "scale(1)" }, { transform: `scale(${(zoom * 1.07).toFixed(3)})`, offset: .72 }, { transform: `scale(${zoom})` }], { duration: D + 350, easing: "cubic-bezier(.33,0,.2,1)", fill: "forwards" });
+      bg.animate([{ filter: endFilter }, { filter: endFilter.replace(/brightness\(([^)]*)\)(?!.*brightness)/, "brightness(.2)") }], { duration: 700, easing: "ease-in", fill: "forwards" });
       const out = copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" });
       await out.finished;
       setText(c);
       out.cancel();
       actions.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: 450, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
-      await sleep(900 - 300);
-      bg.src = commons(c.file, 1280);
+      await sleep(D + 350 - 300);
+      await ready;
+      bg.src = nextSrc;
       bg.style.objectPosition = c.pos || "50% 50%";
       try { await bg.decode(); } catch (_) { /* fallback handles it */ }
       bg.getAnimations().forEach(x => x.cancel());
+      await g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
       g.remove();
     } else {
       setText(c);

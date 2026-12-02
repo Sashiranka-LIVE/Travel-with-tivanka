@@ -1272,3 +1272,6 @@ body.scrolled .ck-hm{font-size:clamp(28px,2.4vw,38px)}
   .hero-head .btn-pill,.hero-head .btn-pop{padding:0 13px;font-size:13.5px;gap:8px}
   .hero-head{column-gap:8px}
 }
+/* card -> background zoom: inner photo carries the zoom, the box carries size + blur */
+.hero .grow{overflow:hidden;filter:none;background:none;will-change:left,top,width,height,filter}
+.hero .grow img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:transform}
