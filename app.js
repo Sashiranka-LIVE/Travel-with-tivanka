@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202f"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202g"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -262,7 +262,7 @@ function home() {
         <strong class="info-eyebrow">${t(`cats.${c.id}.eyebrow`)}</strong>
         <p class="info-summary">${t(`cats.${c.id}.summary`)}</p>
       </div>
-      <a class="info-explore" data-discover href="#explore/${c.id}"><span class="mouse" aria-hidden="true"><i></i></span><span data-discover-text>${t("hero.discover", { name: catName(c.id) })}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+      <a class="info-explore" data-discover href="#explore/${c.id}"><span data-discover-text>${t("hero.discover", { name: catName(c.id) })}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
     </div>
 
     <div class="hero-arrows">
@@ -275,9 +275,7 @@ function home() {
         <button type="button" class="rcard" data-i="${i}" aria-label="${esc(t("hero.discover", { name: catName(x.id) }))}">
           <span class="rc-in">
             <img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async">
-            <span class="rc-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>${t("hero.upNext")}</span>
             <span class="rc-body"><span class="rc-ico">${catIcons[x.id]}</span><small>${t(`cats.${x.id}.eyebrow`)}</small><strong>${catName(x.id)}</strong></span>
-            <span class="rc-go" aria-hidden="true"><svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 6l6 6-6 6"/></svg></span>
           </span>
         </button>`).join("")}
     </div>

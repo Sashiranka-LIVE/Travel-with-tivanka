@@ -586,7 +586,7 @@ body.menu-open .fab-wa{opacity:0;pointer-events:none}
 .rcard .rc-badge{position:absolute;z-index:2;top:12px;inset-inline-start:12px;display:none;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--gold);color:#1d1503;font:600 12.5px/1 var(--ui);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .rcard.lead .rc-badge{display:inline-flex}
 .rc-badge svg{width:13px;height:13px}
-.rcard .rc-body{position:absolute;z-index:2;inset-inline:clamp(12px,1vw,16px) 54px;bottom:clamp(12px,1.1vw,18px);display:grid;justify-items:start;gap:4px;text-align:start}
+.rcard .rc-body{position:absolute;z-index:2;inset-inline:clamp(12px,1vw,16px);bottom:clamp(12px,1.1vw,18px);display:grid;justify-items:start;gap:4px;text-align:start}
 .rc-ico{display:block;width:clamp(26px,2.3vw,36px);height:clamp(26px,2.3vw,36px);margin-bottom:6px;color:#fff}
 .rc-ico svg{width:100%;height:100%}
 .rc-body small{font:500 clamp(10px,.8vw,12.5px)/1.3 var(--ui);color:rgba(255,255,255,.92)}
@@ -632,7 +632,7 @@ body.menu-open .fab-wa{opacity:0;pointer-events:none}
   .rcard .rc-badge{font-size:11.5px;padding:6px 10px}
   .rc-body strong{font-size:21px}
   .rcard.lead .rc-body strong{font-size:25px}
-  .rcard .rc-body{inset-inline:11px 44px;bottom:12px}
+  .rcard .rc-body{inset-inline:11px;bottom:12px}
   .rcard .rc-go{width:30px;height:30px;inset-inline-end:11px;bottom:12px}
   .rc-ico{width:24px;height:24px;margin-bottom:3px}
   .rc-body small{font-size:10px}
