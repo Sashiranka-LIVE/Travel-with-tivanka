@@ -298,6 +298,44 @@ I18N["en"] = {
    "summary": "Ride Indian Ocean waves, raft the Kelani River and fly over the hills — Sri Lanka is made for adrenaline.",
    "intro": "From your first wave to white-water rapids, we arrange the gear, instructors, safety and transfers so you can simply enjoy the rush.",
    "items": {
+    "rock-climbing": {
+     "name": "Ella Rock climbing",
+     "badge": "Signature climb",
+     "region": "Ella",
+     "desc": "Our favourite morning in the hill country. Set off at first light along the famous Ella railway line, cross tea estates and village paths, then climb the steep final stretch to the top of Ella Rock — the whole Ella Gap, Little Adam's Peak and the southern plains open up below you. Your local guide knows the right turns on the maze of trails.",
+     "facts": [
+      [
+       "Starts from",
+       "Ella railway station or Kital Ella"
+      ],
+      [
+       "Distance",
+       "About 10 km there and back"
+      ],
+      [
+       "Time",
+       "3–4 hours return"
+      ],
+      [
+       "Level",
+       "Moderate · steep last section"
+      ],
+      [
+       "Best start",
+       "Early morning, for the sunrise"
+      ],
+      [
+       "Bring",
+       "Good shoes, water, a light jacket"
+      ]
+     ],
+     "highlights": [
+      "Walk along the famous Ella railway line",
+      "Sunrise views over the Ella Gap",
+      "Local guide on the tricky trails"
+     ],
+     "note": "There's a small entrance fee at the top viewpoints. Trails get slippery after rain."
+    },
     "rafting": {
      "name": "White-water rafting",
      "region": "Kithulgala",
@@ -308,6 +346,17 @@ I18N["en"] = {
       "Great for first-timers"
      ]
     },
+    "rope-kitulgala": {
+     "name": "Rope adventures in Kitulgala",
+     "region": "Kitulgala",
+     "desc": "Clip in, lean back and walk down a waterfall. In the jungle valley of the Kelani River, trained instructors take you abseiling down rock walls and waterfalls and through rope-assisted canyon descents — a completely different thrill from the Ella Rock climb.",
+     "highlights": [
+      "Waterfall abseiling and rope descents",
+      "Helmets, harnesses and ropes provided",
+      "Easy to combine with white-water rafting"
+     ],
+     "note": "Usually for ages 12 and over."
+    },
     "slithering": {
      "name": "Waterfall slithering",
      "region": "Kithulgala",
@@ -316,16 +365,6 @@ I18N["en"] = {
       "Natural rock water slides",
       "Jungle pools and waterfalls",
       "Experienced local guides"
-     ]
-    },
-    "rock-climbing": {
-     "name": "Rope climbing at Ella Rock",
-     "region": "Ella",
-     "desc": "Guided rope and rock climbing on the cliffs around Ella Rock, rewarded with sweeping views over the Ella Gap to the southern plains.",
-     "highlights": [
-      "All ropes and harnesses provided",
-      "Routes for beginners",
-      "Panoramic views from the top"
      ]
     },
     "zipline": {

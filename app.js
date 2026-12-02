@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261204n"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261204o"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -551,14 +551,17 @@ function festDate(it) {
 function itemRow(c, it, i, kind = "row") {
   const k = `cats.${c.id}.items.${it.id}`, name = t(`${k}.name`);
   const note = dig(I18N[lang], `${k}.note`) || dig(I18N.en, `${k}.note`);
+  const facts = dig(I18N[lang], `${k}.facts`) || dig(I18N.en, `${k}.facts`);
+  const badge = dig(I18N[lang], `${k}.badge`) || dig(I18N.en, `${k}.badge`);
   return `
   <article class="item item-${kind}" id="${it.id}">
     <div class="item-media">${img(it.file, { fb: it.fb, alt: strip(name) })}</div>
     <div class="item-body">
-      <span class="meta">${t(`${k}.region`)}</span>
+      <span class="meta">${t(`${k}.region`)}${badge ? `<b class="badge-special">${badge}</b>` : ""}</span>
       <h2>${name}</h2>
       ${c.id === "culture" ? festDate(it) : ""}
       <p>${t(`${k}.desc`)}</p>
+      ${facts ? `<dl class="facts">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : ""}
       <h3 class="mini">${c.id === "history" ? t("common.dontMiss") : t("common.highlights")}</h3>
       <ul class="ticks">${t(`${k}.highlights`).map(h => `<li>${h}</li>`).join("")}</ul>
       ${note ? `<p class="note">${note}</p>` : ""}
@@ -686,7 +689,7 @@ function catPage(c) {
     body += `<h2 class="subhead"><span>${t("cats.wildlife.sea")}</span></h2>`;
     body += sea.map((it, i) => itemRow(c, it, i + land.length)).join("");
   } else {
-    body += c.items.map((it, i) => itemRow(c, it, i, i || c.spot ? "row" : "feature")).join("");
+    body += c.items.map((it, i) => itemRow(c, it, i, it.special || !(i || c.spot) ? "feature" : "row")).join("");
   }
   const others = categories.filter(x => x.id !== c.id);
   return `
