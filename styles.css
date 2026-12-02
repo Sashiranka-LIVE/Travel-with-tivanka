@@ -1064,3 +1064,7 @@ main.enter>*{animation-duration:.35s}
   .hero-info{margin-top:8px}
 }
 @media (min-width:600px) and (max-width:860px){.hero .rail{--cw:clamp(150px,30vw,240px)}}
+
+/* loader fairy: black with a white edge */
+.ld-mark{width:min(500px,78vw)}
+.ld-line .ld-fairy{filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
