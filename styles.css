@@ -1245,7 +1245,7 @@ body.home .site-header .brand .hdr-clock{display:flex;flex-direction:column;gap:
 .ck-hm{font-size:clamp(34px,3vw,46px);font-weight:700;letter-spacing:.01em}
 .ck-s{font-size:clamp(20px,1.7vw,26px);font-weight:600;color:var(--gold);min-width:1.28em}
 .ck-ap{font-size:clamp(13px,1vw,15px);font-weight:700;letter-spacing:.08em;margin-inline-start:4px;opacity:.85}
-.ck-meta{display:flex;align-items:center;gap:7px;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.ck-meta{display:flex;align-items:center;gap:7px;white-space:nowrap;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78)}
 .ck-date::before{content:"·";margin-inline-end:7px;opacity:.6}
 .ck-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(24,201,100,.6);animation:ckpulse 2s ease-out infinite}
 @keyframes ckpulse{0%{box-shadow:0 0 0 0 rgba(24,201,100,.6)}100%{box-shadow:0 0 0 8px rgba(24,201,100,0)}}
@@ -1253,3 +1253,22 @@ body.scrolled .ck-hm{font-size:clamp(28px,2.4vw,38px)}
 @media (max-width:860px){.ck-hm{font-size:30px}.ck-s{font-size:19px}.ck-ap{font-size:12px}.ck-meta{font-size:9.5px;letter-spacing:.1em;gap:5px}.ck-date::before{margin-inline-end:5px}}
 @media (max-width:370px){.ck-hm{font-size:26px}.ck-s{font-size:16px}.ck-meta .ck-date{display:none}}
 @media (prefers-reduced-motion:reduce){.ck-dot{animation:none}}
+/* mobile hero: logo sits higher; logo, subtitle and buttons share the free space evenly */
+@media (max-width:860px){
+  .hero-head{flex:1 1 auto;display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:10px;row-gap:0;
+    grid-template-rows:minmax(6px,.8fr) auto minmax(10px,1fr) auto minmax(12px,1fr) auto;margin-top:0;padding-top:0}
+  .hero-head .hero-brand{grid-area:2/1/3/3;margin:0}
+  .hero-head .head-sub{grid-area:4/1/5/3;margin:0}
+  .hero-head .btn-pill{grid-area:6/1}
+  .hero-head .btn-pop{grid-area:6/2}
+  .hero-info{margin-top:16px}
+  .hero .rail{margin-top:0;padding-top:clamp(18px,3.4svh,30px)}
+}
+@media (max-width:860px) and (max-height:760px){
+  .hero-info{margin-top:10px}
+  .hero .rail{padding-top:14px}
+}
+@media (max-width:370px){
+  .hero-head .btn-pill,.hero-head .btn-pop{padding:0 13px;font-size:13.5px;gap:8px}
+  .hero-head{column-gap:8px}
+}
