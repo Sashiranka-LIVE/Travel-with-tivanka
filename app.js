@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202n"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202o"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -252,8 +252,9 @@ function home() {
     <div class="hero-head">
       <svg class="spark-lines" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 30 20 40M28 10l3 18M48 4l-7 20" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
       <h1 class="script-title"><span class="l1">${t("island.l1")}</span><span class="l2">${t("island.l2")}<svg class="swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18C80 6 190 3 296 8" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span></h1>
-      <a class="btn-pill" href="#memorable">${t("island.cta")}<svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <a class="btn-pill" href="#explore">${t("island.cta")}<svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       <p class="head-sub">${t("island.sub")}</p>
+      <a class="btn-pop" href="#memorable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>${t("memorable.cta")}</a>
     </div>
 
     <div class="hero-info">
