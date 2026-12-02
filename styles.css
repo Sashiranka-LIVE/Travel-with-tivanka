@@ -1068,3 +1068,6 @@ main.enter>*{animation-duration:.35s}
 /* loader fairy: black with a white edge */
 .ld-mark{width:min(500px,78vw)}
 .ld-line .ld-fairy{filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+/* loader signature: smaller, bottom left */
+.ld-sign{width:clamp(48px,4.6vw,76px);right:auto;left:clamp(16px,3vw,44px)}
+[dir=rtl] .ld-sign{left:auto;right:clamp(16px,3vw,44px)}
