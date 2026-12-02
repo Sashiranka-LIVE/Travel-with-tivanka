@@ -14,7 +14,7 @@ const commons = (file, w = 960) => /^images\//.test(file) ? file : `https://comm
 /* The six categories, in the order the home slideshow plays them.
  * `file` = Commons file name, `fb` = local fallback photo if the remote one fails. */
 const categories = [
-  { id: "history", file: "Sigiriya,_taken_from_Pidurangala_Rock.jpg", fb: "hero.jpg", items: [
+  { id: "history", file: "Sigiriya_lion_rock_aerial_(29448590113).jpg", fb: "hero.jpg", pos: "35% 70%", items: [
     { id: "anuradhapura", file: "Ruwanwelisaya.jpg" },
     { id: "polonnaruwa", file: "Nissanka_Latha_Mandapaya.jpg" },
     { id: "sigiriya", file: "Sigiriya,_taken_from_Pidurangala_Rock.jpg", fb: "hero.jpg" },
@@ -22,7 +22,7 @@ const categories = [
     { id: "kandy", file: "Kandy_Sri_Lanka_Temple_of_the_tooth.jpg" },
     { id: "galle", file: "Galle_Fort_wall_and_lighthouse.jpg" }
   ]},
-  { id: "culture", file: "images/culture-fire-dancer.jpg",
+  { id: "culture", file: "Elephants_of_Kandy_Esala_Perahera.jpg", pos: "50% 40%",
     moments: ["kovil-procession", "village-kitchen", "market", "fruit-stall", "toddy", "temple-group"], /* our own photos shown on the Culture page */
     items: [
     /* dates: next festival days (Sri Lanka time). Christmas repeats every year automatically.
@@ -34,7 +34,7 @@ const categories = [
     { id: "deepavali", file: "images/culture-oil-lamps.jpg", dates: ["2027-10-28"] },
     { id: "christmas", file: "Christmas_crib_in_Sri_Lanka.jpg", yearly: "12-25" }
   ]},
-  { id: "nature", file: "Nine_arches_bridge_bei_ella_2017-10-24_-_6.jpg", fb: "ella.jpg", items: [
+  { id: "nature", file: "Nine_Arches_Bridge_in_Ella.jpg", fb: "ella.jpg", pos: "45% 50%", items: [
     { id: "ella", file: "Nine_Arch_Bridge_Ella.jpg", fb: "ella.jpg" },
     { id: "nuwara-eliya", file: "Sri_Lanka,_Tea_plantations,_Nuwara_Eliya.jpg" },
     { id: "sinharaja", file: "Misty_Aurora_of_Sinharaja.jpg" },
@@ -42,7 +42,7 @@ const categories = [
     { id: "adams-peak", file: "The_Great_Adam's_peak.jpg" },
     { id: "diyaluma", file: "DIYALUMA_WATERFALL.jpg" }
   ]},
-  { id: "adventure", file: "Catching_the_Wave.jpg",
+  { id: "adventure", file: "Panama,_Beach,_2025-07_CN-01.jpg", pos: "55% 50%",
     spot: { file: "Beach_of_Arugam_Bay.jpg", surfing: "images/adventure-surfboards.jpg", windsurfing: "Kitesurfing.JPG" },
     items: [
     { id: "rafting", file: "KitulgalaRafting-March2013-02.JPG" },
@@ -52,14 +52,14 @@ const categories = [
     { id: "jetski", file: "Bentota_River_in_Dharga,_Sri_Lanka.jpg" },
     { id: "banana-boat", file: "Sri_Lanka,_Bentota,_beach_(1).JPG" }
   ]},
-  { id: "wildlife", file: "Sri_Lankan_Leopard_-_Yala_National_Park.jpg", items: [
+  { id: "wildlife", file: "Sri_Lankan_Leopard_(Panthera_pardus_kotiya)_.jpg", pos: "62% 40%", items: [
     { id: "minneriya", file: "Elephants_at_Minneriya.jpg" },
     { id: "yala", file: "Leopard_on_stone_in_Yala_National_Park.jpg" },
     { id: "horton-plains", file: "World's_End,_Horton_Plains_National_Park,_Sri_Lanka.jpg" },
     { id: "whales", file: "Blue_whale_tale_Sri_Lanka.jpg", sea: true },
     { id: "turtles", file: "Turtle_Sanctuary,_Kosgoda_(9824634943).jpg", sea: true }
   ]},
-  { id: "beach", file: "images/beach-boats.jpg", items: [
+  { id: "beach", file: "Mirissa_sea_2.jpg", fb: "coast.jpg", pos: "50% 72%", items: [
     { id: "snorkeling", file: "Pigeon_Island_National_Park,_Sri_Lanka.jpg" },
     { id: "leisure", file: "images/beach-boats.jpg" },
     { id: "beach-party", file: "images/beach-sunset.jpg" }

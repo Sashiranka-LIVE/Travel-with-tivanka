@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202j"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202k"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -244,7 +244,7 @@ function home() {
   const memPics = ["proposal-beach", "anniversary-smile", "birthday-van"].map(id => gallery.find(g => g.id === id));
   return `
   <section class="hero" aria-label="${esc(t("hero.label"))}">
-    <div class="hero-bg"><img class="bg" src="${commons(c.file, 1280)}" data-fb="${c.fb || ""}" alt="" fetchpriority="high"></div>
+    <div class="hero-bg"><img class="bg" src="${commons(c.file, 1280)}" data-fb="${c.fb || ""}" alt="" fetchpriority="high" style="object-position:${c.pos || "50% 50%"}"></div>
     <div class="grow-layer" aria-hidden="true"></div>
     <div class="shade"></div>
     <div class="timer" aria-hidden="true"><i></i></div>
@@ -252,16 +252,11 @@ function home() {
     <div class="hero-head">
       <svg class="spark-lines" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 30 20 40M28 10l3 18M48 4l-7 20" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
       <h1 class="script-title"><span class="l1">${t("island.l1")}</span><span class="l2">${t("island.l2")}<svg class="swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18C80 6 190 3 296 8" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span></h1>
-      <p class="head-sub">${t("island.sub")}</p>
       <a class="btn-pill" href="#memorable">${t("island.cta")}<svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <p class="head-sub">${t("island.sub")}</p>
     </div>
 
     <div class="hero-info">
-      <div class="info-card">
-        <span class="info-icon">${catIcons[c.id]}</span>
-        <strong class="info-eyebrow">${t(`cats.${c.id}.eyebrow`)}</strong>
-        <p class="info-summary">${t(`cats.${c.id}.summary`)}</p>
-      </div>
       <a class="info-explore" data-discover href="#explore/${c.id}"><span data-discover-text>${t("hero.discover", { name: catName(c.id) })}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
     </div>
 
@@ -274,7 +269,7 @@ function home() {
       ${categories.map((x, i) => `
         <button type="button" class="rcard" data-i="${i}" aria-label="${esc(t("hero.discover", { name: catName(x.id) }))}">
           <span class="rc-in">
-            <img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async">
+            <img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async" style="object-position:${x.pos || "50% 50%"}">
             <span class="rc-body"><span class="rc-ico">${catIcons[x.id]}</span><small>${t(`cats.${x.id}.eyebrow`)}</small><strong>${catName(x.id)}</strong></span>
           </span>
         </button>`).join("")}
@@ -323,12 +318,11 @@ function home() {
 
 function initHero() {
   const hero = $(".hero"), bg = $(".bg", hero), growLayer = $(".grow-layer", hero);
-  const copy = $(".hero-info", hero), eyebrow = $(".info-eyebrow", hero), icon = $(".info-icon", hero);
-  const summary = $(".info-summary", hero), actions = $(".info-explore", hero);
+  const copy = $(".hero-info", hero), actions = $(".info-explore", hero);
   const rail = $(".rail", hero), cardEls = $$(".rcard", hero);
   const timerBar = $(".timer i", hero), lineFill = $(".line i", hero), count = $(".count span", hero);
   const playBtn = $("[data-playback]", hero), live = $("[data-live]", hero);
-  const n = categories.length, DURATION = 7000, EASE = "cubic-bezier(.65,0,.25,1)";
+  const n = categories.length, DURATION = 3000, EASE = "cubic-bezier(.65,0,.25,1)";
   let cur = 0, busy = false, playing = !reduced.matches, hovering = false, clock = null, dead = false;
 
   categories.forEach(c => { const i = new Image(); i.src = commons(c.file, 1280); });
@@ -395,15 +389,14 @@ function initHero() {
       growLayer.append(g);
       const start = { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: radius };
       const end = { left: "0px", top: "0px", width: `${heroR.width}px`, height: `${heroR.height}px`, borderRadius: "0px" };
-      g.animate([{ ...start, filter: "blur(0px)" }, { ...end, filter: "blur(7px)" }], { duration: 850, easing: EASE, fill: "forwards" });
+      g.animate([{ ...start, filter: "var(--grade) blur(0px)" }, { ...end, filter: "var(--grade) blur(1.6px)" }], { duration: 850, easing: EASE, fill: "forwards" });
 
       const out = copy.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 320, easing: "ease-in", fill: "forwards" });
       await out.finished;
       setText(c);
       out.cancel();
       const rise = (el, delay) => el.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
-      rise($(".info-card", hero), 0);
-      rise(icon, 120); rise(summary, 200); rise(actions, 300);
+      rise(actions, 0);
 
       await sleep(850 - 320);
       bg.src = commons(c.file, 1280);
@@ -423,13 +416,11 @@ function initHero() {
   }
 
   function setText(c) {
-    eyebrow.textContent = t(`cats.${c.id}.eyebrow`);
-    summary.textContent = t(`cats.${c.id}.summary`);
-    icon.innerHTML = catIcons[c.id];
     const disc = $("[data-discover]", hero);
     disc.href = `#explore/${c.id}`;
     $("[data-discover-text]", disc).textContent = t("hero.discover", { name: catName(c.id) });
     bg.dataset.fb = c.fb || "";
+    bg.style.objectPosition = c.pos || "50% 50%";
   }
 
   let dragMoved = false;

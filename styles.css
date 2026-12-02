@@ -820,3 +820,32 @@ h2.title i,.page h1 i,.cta h2 i,.cta-band h2 i,.ms-copy h1 i,.cat-hero h1 i{colo
   .cd-bar{grid-template-columns:1fr}
   .cd-bar .cd-clock{grid-row:auto}
 }
+
+/* ================= Round 9: hero refinements ================= */
+:root{--grade:saturate(.86) contrast(1.08) brightness(.96) sepia(.2) hue-rotate(-8deg)}
+/* one colour grade across every card and the background so they read as a set */
+.rcard .rc-in img{filter:var(--grade)}
+.rcard .rc-in::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(165deg,rgba(255,190,110,.22),transparent 42%,rgba(14,32,70,.42));mix-blend-mode:soft-light}
+.hero .bg{filter:var(--grade) blur(1.6px) brightness(.9);transform:scale(1.03)}
+.hero.moving .bg{filter:var(--grade) blur(1.6px) brightness(.55)}
+.hero .grow{filter:var(--grade)}
+.hero .shade{background:linear-gradient(90deg,rgba(8,14,32,.62) 0%,rgba(8,14,32,.25) 50%,rgba(8,14,32,.15) 100%),linear-gradient(180deg,rgba(8,14,32,.45) 0%,transparent 24%,transparent 60%,rgba(8,14,32,.6) 100%)}
+[dir=rtl] .hero .shade{background:linear-gradient(270deg,rgba(8,14,32,.62) 0%,rgba(8,14,32,.25) 50%,rgba(8,14,32,.15) 100%),linear-gradient(180deg,rgba(8,14,32,.45) 0%,transparent 24%,transparent 60%,rgba(8,14,32,.6) 100%)}
+/* subtitle now sits under the button */
+.hero-head .btn-pill{margin-top:min(2vw,3.2svh)}
+.hero-head .head-sub{margin-top:min(1.8vw,3svh)}
+/* explore link without the card */
+.hero-info{width:auto}
+.info-explore{margin-top:0;padding:10px 0}
+/* ice-blue crystal glass on the active card */
+.rcard.lead .rc-in,[dir=rtl] .rcard.lead .rc-in{border:1.5px solid rgba(214,240,255,.95);box-shadow:0 0 0 1px rgba(170,222,255,.35),0 0 26px rgba(140,205,255,.45),0 0 70px rgba(120,190,255,.22),inset 0 0 0 1px rgba(255,255,255,.28),0 24px 50px rgba(0,0,0,.5)}
+.rcard.lead .rc-in::after{background:linear-gradient(135deg,rgba(255,255,255,.34) 0%,rgba(220,242,255,.1) 22%,transparent 40%),linear-gradient(180deg,transparent 44%,rgba(6,16,36,.85) 100%)}
+.hero .rcard.lead::after{background:radial-gradient(ellipse at 50% 0,rgba(170,220,255,.55),transparent 70%)}
+@media (max-width:860px){
+  .hero-head .head-sub{margin-top:12px}
+  .hero-info{margin-top:8px}
+}
+@media (max-width:860px){
+  .hero .rail{margin-top:auto}
+  .hero-head .head-sub{margin-top:20px}
+}
