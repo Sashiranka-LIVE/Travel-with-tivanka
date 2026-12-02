@@ -1117,3 +1117,6 @@ main.enter>*{animation-duration:.35s}
 .hdr-sign img{height:27px}
 @media (max-width:860px){.hdr-sign img{height:21px}}
 @media (max-width:600px){.ld-word{width:min(92vw,440px)}}
+/* loader title: halves meet exactly aligned */
+.ld-title .cut-b{transform:none;animation-name:cutB2}
+@keyframes cutB2{from{opacity:0;transform:translateX(.6em)}to{opacity:1;transform:none}}
