@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202c"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202d"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -79,16 +79,26 @@ function shellText() {
   $$("[data-i18n]").forEach(e => (e.textContent = t(e.dataset.i18n)));
   $$("[data-i18n-aria]").forEach(e => e.setAttribute("aria-label", t(e.dataset.i18nAria)));
   $('meta[name="description"]').content = t("meta.description");
-  $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $$(".lang").forEach(g => {
+    $(".lang-btn b", g).textContent = LANGS[lang].label;
+    $$(".lang-menu button", g).forEach(b => b.setAttribute("aria-current", b.dataset.lang === lang ? "true" : "false"));
+  });
   menuBtn.setAttribute("aria-label", nav.classList.contains("open") ? t("nav.menuClose") : t("nav.menuOpen"));
 }
 $$(".lang").forEach(group => {
-  group.innerHTML = Object.entries(LANGS).map(([k, L]) =>
-    `<button type="button" data-lang="${k}" lang="${L.html}" title="${L.name}" aria-label="${L.name}" aria-pressed="false">${L.label}</button>`).join("");
-  group.onclick = e => {
+  group.innerHTML = `<button type="button" class="lang-btn" aria-expanded="false" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z"/></svg><b>EN</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="lang-menu" hidden>${Object.entries(LANGS).map(([k, L]) =>
+      `<button type="button" data-lang="${k}" lang="${L.html}"><span>${L.label}</span>${L.name}</button>`).join("")}</div>`;
+  const btn = $(".lang-btn", group), menu = $(".lang-menu", group);
+  const open = v => { menu.hidden = !v; btn.setAttribute("aria-expanded", v); };
+  btn.onclick = e => { e.stopPropagation(); open(menu.hidden); };
+  menu.onclick = e => {
     const b = e.target.closest("button[data-lang]");
+    open(false);
     if (b && b.dataset.lang !== lang) setLang(b.dataset.lang, true);
   };
+  document.addEventListener("click", e => { if (!group.contains(e.target)) open(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { open(false); btn.focus(); } });
 });
 
 /* ================= helpers ================= */
@@ -123,6 +133,15 @@ const ico = {
   rings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M7.5 5.5 9 3h6l1.5 2.5L12 8Z" stroke-linejoin="round"/></svg>',
   heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>',
   plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15.5 21 8.5l-2.2-1.6L12 9.3 6.8 5.2 5 6l3.4 4.6-3.6 1.4-1.9-1.3L1.8 11.5Z"/><path d="M3 20h18"/></svg>'
+};
+
+const catIcons = {
+  history: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 4v4M20 12a4 4 0 0 1 8 0v4h-8z"/><path d="M8 20h32M10 20v-3h28v3M6 44h36M8 44V24h32v20"/><path d="M14 44V32a3 3 0 0 1 6 0v12M28 44V32a3 3 0 0 1 6 0v12M8 24h32M22 30h4"/><path d="M12 20l2-4M36 20l-2-4"/></svg>',
+  culture: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 3v7M21 10h6l1 5h-8zM12 30c0-8.5 5.4-14 12-14s12 5.5 12 14z"/><path d="M8 30h32v4H8zM5 38h38v6H5zM10 34v4M38 34v4"/></svg>',
+  nature: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 40 18 16l8 12 5-7 14 19z"/><path d="m14 22 4 3 3-3M30 25l2 2 2-2"/><circle cx="36" cy="10" r="3"/></svg>',
+  adventure: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 18c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3M4 28c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3M4 38c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3"/></svg>',
+  wildlife: '<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><ellipse cx="13" cy="20" rx="4.2" ry="5.4"/><ellipse cx="21" cy="12" rx="4.2" ry="5.6"/><ellipse cx="31" cy="12" rx="4.2" ry="5.6"/><ellipse cx="38" cy="21" rx="4.2" ry="5.4"/><path d="M25 22c5 0 13 9 13 15 0 4-3 6-6 6-3 0-4.5-2-7-2s-4 2-7 2c-3 0-6-2-6-6 0-6 8-15 13-15Z"/></svg>',
+  beach: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M23 18c-1 9-1 17 1 26M23 18c-4-6-11-7-17-4 6 0 10 2 12 6M23 18c3-6 10-8 17-6-6 1-10 3-12 7M23 18c-6-2-12 1-14 7 4-3 8-4 11-3M23 18c6-1 11 3 12 9-3-3-7-5-10-5"/><path d="M4 44c6-3 12-3 20 0s14 3 20 0"/></svg>'
 };
 
 /* ================= menu ================= */
@@ -229,32 +248,47 @@ function home() {
     <div class="grow-layer" aria-hidden="true"></div>
     <div class="shade"></div>
     <div class="timer" aria-hidden="true"><i></i></div>
-    ${memoHTML("hero")}
-    <div class="hero-copy">
-      <div class="eyebrow"><span class="eyebrow-line"></span><span class="eyebrow-text">${t(`cats.${c.id}.eyebrow`)}</span></div>
-      <h1 class="hero-title">${catName(c.id)}</h1>
-      <p class="hero-summary">${t(`cats.${c.id}.summary`)}</p>
-      <div class="hero-actions">
-        <a class="icon-btn gold" data-plan href="#plan/${c.id}" aria-label="${esc(t("hero.plan", { name: catName(c.id) }))}">${ico.mark}</a>
-        <a class="pill" data-discover href="#explore/${c.id}">${t("hero.discover", { name: catName(c.id) })}</a>
-      </div>
+
+    <div class="hero-head">
+      <svg class="spark-lines" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 30 20 40M28 10l3 18M48 4l-7 20" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+      <h1 class="script-title"><span class="l1">${t("island.l1")}</span><span class="l2">${t("island.l2")}<svg class="swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18C80 6 190 3 296 8" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span></h1>
+      <p class="head-sub">${t("island.sub")}</p>
+      <a class="btn-pill" href="#memorable">${t("island.cta")}<svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </div>
+
+    <div class="hero-info">
+      <div class="info-card">
+        <span class="info-icon">${catIcons[c.id]}</span>
+        <strong class="info-eyebrow">${t(`cats.${c.id}.eyebrow`)}</strong>
+        <p class="info-summary">${t(`cats.${c.id}.summary`)}</p>
+      </div>
+      <a class="info-explore" data-discover href="#explore/${c.id}"><span class="mouse" aria-hidden="true"><i></i></span><span data-discover-text>${t("hero.discover", { name: catName(c.id) })}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
+    </div>
+
+    <div class="hero-arrows">
+      <button type="button" class="arrow" data-prev aria-label="${esc(t("hero.prev"))}">${ico.chevL}</button>
+      <button type="button" class="arrow" data-next aria-label="${esc(t("hero.next"))}">${ico.chevR}</button>
+    </div>
+
     <div class="rail" aria-label="${esc(t("hero.rail"))}">
       ${categories.map((x, i) => `
         <button type="button" class="rcard" data-i="${i}" aria-label="${esc(t("hero.discover", { name: catName(x.id) }))}">
-          <img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async">
-          <span><small>${t(`cats.${x.id}.eyebrow`)}</small><strong>${catName(x.id)}</strong></span>
+          <span class="rc-in">
+            <img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async">
+            <span class="rc-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>${t("hero.upNext")}</span>
+            <span class="rc-body"><span class="rc-ico">${catIcons[x.id]}</span><small>${t(`cats.${x.id}.eyebrow`)}</small><strong>${catName(x.id)}</strong></span>
+            <span class="rc-go" aria-hidden="true"><svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 6l6 6-6 6"/></svg></span>
+          </span>
         </button>`).join("")}
     </div>
+
     <div class="hero-foot">
-      <div class="arrows">
-        <button type="button" class="arrow" data-prev aria-label="${esc(t("hero.prev"))}">${ico.chevL}</button>
-        <button type="button" class="arrow" data-next aria-label="${esc(t("hero.next"))}">${ico.chevR}</button>
-      </div>
       <span class="swipe-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4.1-2.2L4.5 15a1.6 1.6 0 0 1 2.6-1.8L9 15"/><path d="M3 6h3M2 6l1.5-1.5M2 6l1.5 1.5M18 4h3m1 0-1.5-1.5M22 4l-1.5 1.5"/></svg>${t("hero.swipe")}</span>
       <span class="line" aria-hidden="true"><i></i></span>
-      <button type="button" class="arrow small" data-playback aria-label="${esc(t("hero.pause"))}">${ico.pause}</button>
-      <span class="count" aria-label="${esc(t("hero.counter"))}"><span>01</span></span>
+      <div class="count-pill">
+        <button type="button" class="play-btn" data-playback aria-label="${esc(t("hero.pause"))}">${ico.pause}</button>
+        <span class="count" aria-label="${esc(t("hero.counter"))}"><span>01</span></span><span class="count-total">/ ${pad2(categories.length)}</span>
+      </div>
     </div>
     <p class="sr-only" aria-live="polite" data-live></p>
   </section>
@@ -296,8 +330,8 @@ function home() {
 
 function initHero() {
   const hero = $(".hero"), bg = $(".bg", hero), growLayer = $(".grow-layer", hero);
-  const copy = $(".hero-copy", hero), eyebrow = $(".eyebrow-text", hero), title = $(".hero-title", hero);
-  const summary = $(".hero-summary", hero), actions = $(".hero-actions", hero);
+  const copy = $(".hero-info", hero), eyebrow = $(".info-eyebrow", hero), icon = $(".info-icon", hero);
+  const summary = $(".info-summary", hero), actions = $(".info-explore", hero);
   const rail = $(".rail", hero), cardEls = $$(".rcard", hero);
   const timerBar = $(".timer i", hero), lineFill = $(".line i", hero), count = $(".count span", hero);
   const playBtn = $("[data-playback]", hero), live = $("[data-live]", hero);
@@ -306,7 +340,7 @@ function initHero() {
 
   categories.forEach(c => { const i = new Image(); i.src = commons(c.file, 1280); });
 
-  const layout = idx => cardEls.forEach((c, i) => { c.hidden = i === idx; c.style.order = (i - idx + n) % n; });
+  const layout = idx => cardEls.forEach((c, i) => { const o = (i - idx + n) % n; c.hidden = o === 0; c.style.order = o; c.classList.toggle("lead", o === 1); });
   layout(0);
   lineFill.style.width = `${100 / n}%`;
 
@@ -371,9 +405,8 @@ function initHero() {
       setText(c);
       out.cancel();
       const rise = (el, delay) => el.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
-      rise($(".eyebrow", hero), 0);
-      title.animate([{ clipPath: "inset(0 0 100% 0)", transform: "translateY(36px)" }, { clipPath: "inset(0 0 -20% 0)", transform: "none" }], { duration: 750, delay: 120, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
-      rise(summary, 260); rise(actions, 340);
+      rise($(".info-card", hero), 0);
+      rise(icon, 120); rise(summary, 200); rise(actions, 300);
 
       await sleep(850 - 320);
       bg.src = commons(c.file, 1280);
@@ -394,11 +427,11 @@ function initHero() {
 
   function setText(c) {
     eyebrow.textContent = t(`cats.${c.id}.eyebrow`);
-    title.textContent = catName(c.id);
     summary.textContent = t(`cats.${c.id}.summary`);
-    const disc = $("[data-discover]", hero), plan = $("[data-plan]", hero);
-    disc.href = `#explore/${c.id}`; disc.textContent = t("hero.discover", { name: catName(c.id) });
-    plan.href = `#plan/${c.id}`; plan.setAttribute("aria-label", t("hero.plan", { name: catName(c.id) }));
+    icon.innerHTML = catIcons[c.id];
+    const disc = $("[data-discover]", hero);
+    disc.href = `#explore/${c.id}`;
+    $("[data-discover-text]", disc).textContent = t("hero.discover", { name: catName(c.id) });
     bg.dataset.fb = c.fb || "";
   }
 
@@ -414,7 +447,7 @@ function initHero() {
   let sx = 0, sy = 0, axis = null, pid = null;
   const visible = () => cardEls.filter(el => !el.hidden);
   hero.addEventListener("pointerdown", e => {
-    if (e.pointerType === "mouse" || busy || e.target.closest(".memo,.hero-actions,.hero-foot")) return;
+    if (e.pointerType === "mouse" || busy || e.target.closest(".hero-head,.hero-info,.hero-foot,.hero-arrows")) return;
     pid = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; dragMoved = false;
   });
   hero.addEventListener("pointermove", e => {
@@ -454,7 +487,7 @@ function initHero() {
     playBtn.setAttribute("aria-label", playing ? t("hero.pause") : t("hero.play"));
     startClock();
   };
-  for (const zone of [rail, $(".hero-foot", hero), $(".memo", hero)]) {
+  for (const zone of [rail, $(".hero-foot", hero), $(".hero-arrows", hero)]) {
     zone.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hovering = true; clock?.pause(); } });
     zone.addEventListener("pointerleave", () => { hovering = false; if (!busy) clock?.play(); });
   }

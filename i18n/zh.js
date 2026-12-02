@@ -50,13 +50,16 @@ I18N["zh"] = {
   "discover": "探索{name}",
   "plan": "围绕{name}规划行程",
   "counter": "主题",
-  "swipe": "滑动浏览"
+  "swipe": "滑动浏览",
+  "upNext": "下一站"
  },
  "island": {
   "title": "点亮你的难忘时刻",
   "sub": "生日、纪念日与专属惊喜",
   "cta": "了解详情",
-  "label": "Travel With Tivanka 的难忘时刻——图片轮播"
+  "label": "Travel With Tivanka 的难忘时刻——图片轮播",
+  "l1": "点亮你的",
+  "l2": "难忘时刻"
  },
  "home": {
   "catKicker": "六种方式，玩转这座岛屿",

@@ -50,13 +50,16 @@ I18N["ja"] = {
   "discover": "{name}を見る",
   "plan": "{name}を楽しむ旅を計画する",
   "counter": "カテゴリー",
-  "swipe": "スワイプ"
+  "swipe": "スワイプ",
+  "upNext": "次はこちら"
  },
  "island": {
   "title": "大切な記念日を、もっと輝かせて",
   "sub": "誕生日・結婚記念日・サプライズ",
   "cta": "詳しく見る",
-  "label": "Travel With Tivanka と過ごす記念日 — フォトスライドショー"
+  "label": "Travel With Tivanka と過ごす記念日 — フォトスライドショー",
+  "l1": "大切な記念日を、",
+  "l2": "もっと輝かせて"
  },
  "home": {
   "catKicker": "島を楽しむ6つのテーマ",

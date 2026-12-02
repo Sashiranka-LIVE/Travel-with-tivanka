@@ -50,13 +50,16 @@ I18N["en"] = {
   "discover": "Explore {name}",
   "plan": "Plan a trip around {name}",
   "counter": "Category",
-  "swipe": "Swipe"
+  "swipe": "Swipe",
+  "upNext": "Up next"
  },
  "island": {
   "title": "Brighten your memorable days",
   "sub": "Birthdays, anniversaries & surprises",
   "cta": "See how",
-  "label": "Memorable days with Travel With Tivanka — photo slideshow"
+  "label": "Memorable days with Travel With Tivanka — photo slideshow",
+  "l1": "Brighten Your",
+  "l2": "Memorable Days"
  },
  "home": {
   "catKicker": "Six ways to see the island",
