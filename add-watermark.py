@@ -17,12 +17,9 @@ def watermark(im):
     ww = max(150, int(min(w, h * 1.2) * 0.24))
     mark = LOGO.resize((ww, int(LOGO.height * ww / LOGO.width)), Image.LANCZOS)
     mark.putalpha(mark.split()[3].point(lambda v: int(v * 0.9)))
-    shadow = Image.new("RGBA", mark.size, (0, 0, 0, 0))
-    shadow.putalpha(mark.split()[3].point(lambda v: int(v * 0.55)).filter(ImageFilter.GaussianBlur(max(2, ww // 60))))
     m = int(min(w, h) * 0.035)
     x, y = w - mark.width - m, h - mark.height - m
     base = im.convert("RGBA")
-    base.alpha_composite(shadow, (x + 2, y + 3))
     base.alpha_composite(mark, (x, y))
     return base.convert("RGB")
 

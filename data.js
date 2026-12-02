@@ -120,5 +120,5 @@ const memorableSlides = ["proposal-beach", "birthday-van", "anniversary-hug", "a
 
 
 /* cache-bust the watermarked photos whenever the watermark changes */
-const PHOTO_V = "bw1";
+const PHOTO_V = "blk1";
 gallery.forEach(g => { ["src", "thumb", "poster"].forEach(k => { if (g[k] && g[k].startsWith("gallery/")) g[k] += "?v=" + PHOTO_V; }); });
