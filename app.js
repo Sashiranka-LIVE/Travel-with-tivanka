@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202l"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202m"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -327,7 +327,7 @@ function initHero() {
 
   categories.forEach(c => { const i = new Image(); i.src = commons(c.file, 1280); });
 
-  const layout = idx => cardEls.forEach((c, i) => { const o = (i - idx + n) % n; c.hidden = false; c.style.order = o; c.classList.toggle("lead", o === 0); });
+  const layout = idx => cardEls.forEach((c, i) => { const o = (i - idx + n) % n; c.hidden = o === 0; c.style.order = o; c.classList.remove("lead"); });
   layout(0);
   lineFill.style.width = `${100 / n}%`;
 
@@ -349,49 +349,59 @@ function initHero() {
     const animate = !reduced.matches;
     const flipX = isRTL() ? -1 : 1;
 
-    const before = new Map(cardEls.map(el => [el, el.getBoundingClientRect()]));
+    const heroR = hero.getBoundingClientRect();
+    const tCard = cardEls[target];
+    const firstSlot = cardEls.find(el => !el.hidden && el.style.order === "1");
+    const shown = r => r && r.width > 0 && r.right > heroR.left + 20 && r.left < heroR.right - 20;
+    let originEl = $(".rc-photo", tCard), origin = tCard.hidden ? null : originEl.getBoundingClientRect();
+    if (!shown(origin)) origin = firstSlot ? $(".rc-photo", firstSlot).getBoundingClientRect() : null;
+    const before = new Map(cardEls.map(el => [el, el.hidden ? null : el.getBoundingClientRect()]));
+    const EASE_GROW = "cubic-bezier(.7,0,.3,1)";
+    if (animate && origin) {
+      /* 1. the card's text fades as its photo starts to grow */
+      $(".rc-body", tCard).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+    }
     cardEls.forEach(el => { el.style.transform = ""; el.style.transition = ""; });
     layout(target);
-    const SPRING = "cubic-bezier(.2,.9,.24,1.12)";   /* gentle overshoot, like iOS */
     if (animate) {
+      /* 2. the rest of the rail slides along one place */
       const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
-      const order = el => Number(el.style.order);
       cardEls.forEach(el => {
-        const from = before.get(el), to = el.getBoundingClientRect();
-        const dx = from.left - to.left, step = to.width + gap;
-        const delay = Math.min(order(el), 5) * 45;
-        if (Math.abs(dx) > step * 1.6) {
-          /* the card that was in front glides out and re-appears at the far end */
-          el.animate([
-            { transform: `translateX(${dir * flipX * step * .9}px) scale(.86)`, opacity: 0, filter: "blur(6px)" },
-            { transform: "none", opacity: 1, filter: "blur(0)" }], { duration: 900, delay: 220, easing: SPRING, fill: "backwards" });
+        if (el.hidden) return;
+        $(".rc-body", el).getAnimations().forEach(x => x.cancel());
+        const from = before.get(el), to = el.getBoundingClientRect(), step = to.width + gap;
+        if (!from || Math.abs(from.left - to.left) > step * 1.6) {
+          el.animate([{ transform: `translateX(${dir * flipX * step}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 800, delay: 150, easing: EASE_GROW, fill: "backwards" });
           return;
         }
-        if (Math.abs(dx) < 1) return;
-        el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 900, delay, easing: SPRING, fill: "backwards" });
+        const dx = from.left - to.left;
+        if (Math.abs(dx) > 1) el.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 850, easing: EASE_GROW });
       });
-      /* the new front card settles: photo zooms gently into place */
-      const ph = $(".rc-photo img", cardEls[target]);
-      ph && ph.animate([{ transform: "scale(1.18)" }, { transform: "scale(1)" }], { duration: 1200, easing: "cubic-bezier(.16,1,.3,1)" });
     }
 
-    if (animate) {
-      /* background: soft cross-fade with a slow settle */
-      const nx = document.createElement("img");
-      nx.className = "bg bg-next"; nx.alt = ""; nx.src = commons(c.file, 1280);
-      nx.style.objectPosition = c.pos || "50% 50%";
-      bg.after(nx);
-      try { await nx.decode(); } catch (_) { /* show anyway */ }
-      nx.animate([{ opacity: 0, transform: "scale(1.12)" }, { opacity: 1, transform: "scale(1.03)" }], { duration: 1000, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" });
-      const out = copy.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-10px)" }], { duration: 260, easing: "ease-in", fill: "forwards" });
+    if (animate && origin) {
+      /* 3. the photo expands from its card to fill the screen, old scene dims behind it */
+      const radius = getComputedStyle(originEl).borderTopLeftRadius || "20px";
+      const g = document.createElement("div");
+      g.className = "grow";
+      g.style.backgroundImage = `url("${commons(c.file, 1280)}")`;
+      g.style.backgroundPosition = c.pos || "50% 50%";
+      growLayer.append(g);
+      g.animate([
+        { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: radius },
+        { left: "0px", top: "0px", width: `${heroR.width}px`, height: `${heroR.height}px`, borderRadius: "0px" }], { duration: 900, easing: EASE_GROW, fill: "forwards" });
+      bg.animate([{ filter: "var(--grade) blur(1.6px) brightness(.9)" }, { filter: "var(--grade) blur(1.6px) brightness(.18)" }], { duration: 700, easing: "ease-in", fill: "forwards" });
+      const out = copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" });
       await out.finished;
       setText(c);
       out.cancel();
-      actions.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "cubic-bezier(.22,.61,.36,1)" });
-      await sleep(1000 - 260);
-      bg.src = nx.src;
+      actions.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: 450, easing: "cubic-bezier(.22,.61,.36,1)", fill: "backwards" });
+      await sleep(900 - 300);
+      bg.src = commons(c.file, 1280);
+      bg.style.objectPosition = c.pos || "50% 50%";
       try { await bg.decode(); } catch (_) { /* fallback handles it */ }
-      nx.remove();
+      bg.getAnimations().forEach(x => x.cancel());
+      g.remove();
     } else {
       setText(c);
       bg.src = commons(c.file, 1280);
@@ -416,8 +426,7 @@ function initHero() {
   cardEls.forEach(el => (el.onclick = async () => {
     if (dragMoved) return;
     const i = Number(el.dataset.i);
-    if (i === cur && !busy) location.hash = `#explore/${categories[i].id}`;
-    else go(i, 1);
+    go(i, 1);
   }));
 
   /* touch: drag the cards with a finger, release to slide */
