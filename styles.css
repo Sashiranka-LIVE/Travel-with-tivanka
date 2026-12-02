@@ -1132,3 +1132,18 @@ main.enter>*{animation-duration:.35s}
   .hdr-avatar{--av:32px}
   .tools .hdr-sign+.hdr-avatar{margin-inline-start:0}
 }
+/* phones: categories as a tight photo collage instead of one long column */
+@media (max-width:600px){
+  .cat-grid{grid-template-columns:1fr 1fr;grid-auto-rows:clamp(118px,34vw,168px);grid-auto-flow:dense;gap:8px}
+  .cat-grid .card{aspect-ratio:auto;height:100%;border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .cat-grid .card:nth-child(1){grid-row:span 2}
+  .cat-grid .card:nth-child(4):nth-last-child(3){grid-column:span 2}
+  .cat-grid .card::after{background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.88))}
+  .cat-grid .card>div{inset-inline:12px;bottom:11px}
+  .cat-grid .card h3{font-size:clamp(21px,6.2vw,27px);margin-top:0}
+  .cat-grid .card small{display:none}
+  .cat-grid .card-count{margin-top:5px;font-size:10.5px}
+  .cat-grid .card:nth-child(1) small,.cat-grid .card:nth-child(4):nth-last-child(3) small{display:block;font-size:11px;line-height:1.3}
+  .cat-grid .card:nth-child(1) small::before,.cat-grid .card:nth-child(4):nth-last-child(3) small::before{margin-bottom:6px}
+  .cat-grid .card:nth-child(1) h3,.cat-grid .card:nth-child(4):nth-last-child(3) h3{font-size:clamp(28px,8.4vw,36px);margin-top:4px}
+}
