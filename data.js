@@ -46,10 +46,10 @@ const categories = [
     spot: { file: "Beach_of_Arugam_Bay.jpg", surfing: "images/adventure-surfboards.jpg", windsurfing: "Kitesurfing.JPG" },
     items: [
     { id: "rock-climbing", file: "Ella,_Sri_Lanka,_Ella_rock.jpg", special: true },
-    { id: "rafting", file: "KitulgalaRafting-March2013-02.JPG" },
+    { id: "rafting", file: "Kelani_Ganga_Rafting_-_panoramio.jpg", fb: commons("KitulgalaRafting-March2013-02.JPG", 960) },
     { id: "rope-kitulgala", file: "Abseiling_Looking_up.jpg", fb: commons("Kitulgala.jpg", 960) },
-    { id: "slithering", file: "Kitulgala.jpg" },
-    { id: "zipline", file: "Ravana_Falls_(Ella).jpg" },
+    { id: "slithering", file: "Sliding_Rock.JPG", pos: "50% 45%", fb: commons("Kitulgala.jpg", 960) },
+    { id: "zipline", file: "Flying_Fox.jpg", fb: commons("Ravana_Falls_(Ella).jpg", 960) },
     { id: "jetski", file: "Teenager_riding_a_jetski_splashing_on_the_Mekong.jpg", fb: commons("Bentota_River_in_Dharga,_Sri_Lanka.jpg", 960) },
     { id: "banana-boat", file: "Banana_Boat_Beras_Basah_2.JPG", fb: commons("Sri_Lanka,_Bentota,_beach_(1).JPG", 960) }
   ]},
