@@ -146,45 +146,68 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* ================= Sri Lanka "memorable days" vector ================= */
-function islandHTML(variant) {
-  const { w, h, d } = lankaShape, id = `lk${++uid}`;
+/* ================= "Memorable days" arch frame (front-most layer of the hero) ================= */
+function memoHTML(variant) {
+  const id = `mb${++uid}`;
   const slides = memorableSlides.map(s => gallery.find(g => g.id === s)).filter(Boolean);
+  const badge = `${strip(t("nav.memorable"))} ✦ ${strip(t("nav.memorable"))} ✦ `;
   const text = variant === "hero"
-    ? `<span class="island-text"><strong>${t("island.title")}</strong><small>${t("island.sub")}</small><em>${t("island.cta")} ${ico.arrow}</em></span>` : "";
+    ? `<span class="memo-text"><strong>${t("island.title")}</strong><small>${t("island.sub")}</small><em>${t("island.cta")} ${ico.arrow}</em></span>` : "";
   return `
-  <a class="island island-${variant}" href="#memorable" aria-label="${esc(t("island.label"))}">
-    <span class="island-art">
-      <svg viewBox="-8 -8 ${w + 16} ${h + 16}" aria-hidden="true" focusable="false">
-        <defs>
-          <clipPath id="${id}"><path d="${d}"/></clipPath>
-          <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
-        </defs>
-        <path class="island-halo" d="${d}"/>
-        <g clip-path="url(#${id})">
-          <rect width="${w}" height="${h}" fill="#17352c"/>
-          ${slides.map((s, i) => `<image class="islide${i === 0 ? " on" : ""}" href="${s.thumb || s.src}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`).join("")}
-          <rect width="${w}" height="${h}" fill="url(#${id}g)"/>
-        </g>
-        <path class="island-line" d="${d}"/>
-      </svg>
+  <a class="memo memo-${variant}" href="#memorable" aria-label="${esc(t("island.label"))}">
+    <span class="memo-art">
+      <span class="memo-ring" aria-hidden="true"></span>
+      <span class="memo-frame">
+        ${slides.map((s, i) => `<img class="mslide${i === 0 ? " on" : ""}" src="${variant === "hero" ? (s.thumb || s.src) : s.src}" alt="" style="object-position:${s.pos || "50% 50%"}" ${i ? 'loading="lazy"' : ""} decoding="async">`).join("")}
+        <span class="memo-glare" aria-hidden="true"></span>
+        <span class="memo-bars" aria-hidden="true">${slides.map((_, i) => `<i${i === 0 ? ' class="on"' : ""}></i>`).join("")}</span>
+      </span>
+      <span class="memo-badge" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><defs><path id="${id}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs>
+          <text direction="ltr"><textPath href="#${id}" startOffset="0" textLength="230" lengthAdjust="spacing">${esc(badge)}</textPath></text></svg>
+        <span class="memo-heart">${ico.heart}</span>
+      </span>
     </span>${text}
   </a>`;
 }
-function initIslands() {
-  $$(".island").forEach(isl => {
-    const slides = $$(".islide", isl);
+function initMemos() {
+  $$(".memo").forEach(m => {
+    const slides = $$(".mslide", m), bars = $$(".memo-bars i", m);
     if (slides.length < 2 || reduced.matches) return;
     let i = 0;
     const timer = setInterval(() => {
       if (document.hidden) return;
-      slides[i].classList.remove("on");
+      slides[i].classList.remove("on"); bars[i].classList.remove("on"); bars[i].classList.add("done");
       i = (i + 1) % slides.length;
-      slides[i].classList.add("on");
-    }, 3400);
+      if (i === 0) bars.forEach(b => b.classList.remove("done"));
+      slides[i].classList.add("on"); bars[i].classList.add("on");
+    }, 3600);
     onCleanup(() => clearInterval(timer));
   });
 }
+
+/* scroll-in reveal + header glass + floating WhatsApp */
+let revealObs = null;
+function initReveal() {
+  revealObs?.disconnect();
+  if (reduced.matches || !("IntersectionObserver" in window)) return;
+  const els = $$(".section .heading, .section .kicker, .card, .item, .occ, .steps li, .tile, .countdown, .spot, .mem-teaser > *, .thumb, .cta > *, .cta-band, .lead.big, .contact-card, .brand-story > *", main)
+    .filter(el => !el.closest(".hero"));
+  revealObs = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add("in"); revealObs.unobserve(en.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: .08 });
+  els.forEach((el, i) => {
+    el.classList.add("reveal");
+    el.style.setProperty("--d", `${(i % 4) * 70}ms`);
+    revealObs.observe(el);
+  });
+}
+function onScroll() {
+  const y = window.scrollY;
+  document.body.classList.toggle("scrolled", y > 40);
+  document.body.classList.toggle("show-fab", !document.body.classList.contains("home") || y > window.innerHeight * .6);
+}
+window.addEventListener("scroll", onScroll, { passive: true });
 
 /* ================= HOME ================= */
 function catCards(list = categories) {
@@ -205,7 +228,7 @@ function home() {
     <div class="grow-layer" aria-hidden="true"></div>
     <div class="shade"></div>
     <div class="timer" aria-hidden="true"><i></i></div>
-    ${islandHTML("hero")}
+    ${memoHTML("hero")}
     <div class="hero-copy">
       <div class="eyebrow"><span class="eyebrow-line"></span><span class="eyebrow-text">${t(`cats.${c.id}.eyebrow`)}</span></div>
       <h1 class="hero-title">${catName(c.id)}</h1>
@@ -376,7 +399,7 @@ function initHero() {
     playBtn.setAttribute("aria-label", playing ? t("hero.pause") : t("hero.play"));
     startClock();
   };
-  for (const zone of [rail, $(".hero-foot", hero), $(".island", hero)]) {
+  for (const zone of [rail, $(".hero-foot", hero), $(".memo", hero)]) {
     zone.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hovering = true; clock?.pause(); } });
     zone.addEventListener("pointerleave", () => { hovering = false; if (!busy) clock?.play(); });
   }
@@ -582,7 +605,7 @@ function memorable() {
           <a class="btn ghost" href="#plan/celebration">${t("nav.plan")}</a>
         </div>
       </div>
-      ${islandHTML("big")}
+      ${memoHTML("big")}
     </div>
 
     <div class="kicker">${t("memorable.occKicker")}</div>
@@ -730,7 +753,7 @@ function journeysPage() {
 function about() {
   return page(t("about.kicker"), t("about.title"), `
     <div class="brand-story">
-      <img src="logo.webp" alt="Travel With Tivanka">
+      <div class="brand-panel"><img src="logo.svg" alt="Travel With Tivanka"></div>
       <div><p>${t("about.p1")}</p><p>${t("about.p2")}</p><a class="btn" href="#contact">${t("about.cta")}</a></div>
     </div>`);
 }
@@ -863,11 +886,13 @@ function render() {
   if (key !== "home") { void main.offsetWidth; main.classList.add("enter"); }
   window.scrollTo(0, 0);
   if (key === "home") initHero();
-  initIslands();
+  initMemos();
   initCountdown();
   initGalleryTiles();
   if (key === "plan") setupPlan();
   if (key === "credits") loadCredits();
+  initReveal();
+  onScroll();
 }
 $(".skip").onclick = e => { e.preventDefault(); main.focus(); };
 window.addEventListener("hashchange", () => { closeLightbox(); render(); main.focus({ preventScroll: true }); });
