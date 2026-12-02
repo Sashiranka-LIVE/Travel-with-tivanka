@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202i"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202j"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -291,14 +291,12 @@ function home() {
   </section>
 
   <section class="section">
-    <div class="kicker">${t("home.catKicker")}</div>
     <div class="heading"><h2 class="title">${t("home.catTitle")}</h2><a class="textlink" href="#explore">${t("common.allCategories")}</a></div>
     ${catCards()}
   </section>
 
   <section class="strip"><div class="section mem-teaser">
     <div>
-      <div class="kicker">${t("home.memKicker")}</div>
       <h2 class="title">${t("home.memTitle")}</h2>
       <p class="lead">${t("home.memText")}</p>
       <a class="btn" href="#memorable">${t("home.memCta")}</a>
@@ -309,13 +307,11 @@ function home() {
   </div></section>
 
   <section class="section">
-    <div class="kicker">${t("home.galKicker")}</div>
     <div class="heading"><h2 class="title">${t("home.galTitle")}</h2><a class="textlink" href="#gallery">${t("home.galCta")}</a></div>
     <div class="thumb-row">${gallery.slice(0, 6).map(g => `<a href="#gallery" class="thumb"><img src="${g.thumb || g.src}" alt="${esc(caption(g))}" loading="lazy" style="object-position:${g.pos || "50% 50%"}"></a>`).join("")}</div>
   </section>
 
   <section class="section cta">
-    <div class="kicker center">${t("home.ctaKicker")}</div>
     <h2>${t("home.ctaTitle")}</h2>
     <p>${t("home.ctaText")}</p>
     <div class="row">
@@ -510,7 +506,7 @@ function initHero() {
 }
 
 /* ================= EXPLORE + CATEGORY PAGES ================= */
-const page = (kicker, title, body, cls = "") => `<section class="page ${cls}"><div class="kicker">${kicker}</div><h1>${title}</h1>${body}</section>`;
+const page = (kicker, title, body, cls = "") => `<section class="page ${cls}"><h1>${title}</h1>${body}</section>`;
 
 function explore() {
   return page(t("explore.kicker"), t("explore.title"), `<p class="intro">${t("explore.intro")}</p>${catCards()}`);
@@ -549,11 +545,11 @@ function festDate(it) {
   return `<p class="fest-date">${ico.cal}<span>${d ? `${dateFmt(d)} · <b>${relDays(d)}</b>` : t("countdown.tba")}</span></p>`;
 }
 
-function itemRow(c, it, i) {
+function itemRow(c, it, i, kind = "row") {
   const k = `cats.${c.id}.items.${it.id}`, name = t(`${k}.name`);
   const note = dig(I18N[lang], `${k}.note`) || dig(I18N.en, `${k}.note`);
   return `
-  <article class="item${i % 2 ? " flip" : ""}" id="${it.id}">
+  <article class="item item-${kind}" id="${it.id}">
     <div class="item-media">${img(it.file, { fb: it.fb, alt: strip(name) })}</div>
     <div class="item-body">
       <span class="meta">${t(`${k}.region`)}</span>
@@ -568,50 +564,77 @@ function itemRow(c, it, i) {
   </article>`;
 }
 
+/* Poya calendar: the next twelve full moons, festivals marked, live countdown */
+function upcomingPoyas() {
+  const now = Date.now();
+  return poyas.map(([d, name]) => ({ date: new Date(`${d}T00:00:00+05:30`), name }))
+    .filter(p => p.date.getTime() + 864e5 > now).slice(0, 12);
+}
+const monthKey = d => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: "Asia/Colombo" }).format(d);
+const moonSVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="crater" cx="14" cy="15" r="3.4"/><circle class="crater" cx="25" cy="24" r="4.4"/><circle class="crater" cx="23" cy="12" r="2"/><circle class="crater" cx="13" cy="26" r="1.7"/></svg>';
 function countdownHTML(c) {
+  const moons = upcomingPoyas();
   const fests = c.items.map(it => ({ it, d: nextDate(it) }));
-  const upcoming = fests.filter(f => f.d).sort((a, b) => a.d - b.d);
-  const first = upcoming[0] || fests[0];
+  const first = fests.filter(f => f.d).sort((a, b) => a.d - b.d)[0];
+  const n = Math.max(moons.length - 1, 1);
+  const short = d => new Intl.DateTimeFormat(locale(), { day: "numeric", timeZone: "Asia/Colombo" }).format(d);
+  const mon = d => new Intl.DateTimeFormat(locale(), { month: "short", timeZone: "Asia/Colombo" }).format(d);
+  const cols = moons.map((p, i) => {
+    const tags = fests.filter(f => (f.d && monthKey(f.d) === monthKey(p.date)) || (!f.d && f.it.id === "esala-perahera" && p.name === "Esala"));
+    return `<li class="poya" style="--lift:${(Math.sin(Math.PI * i / n) * 100).toFixed(1)}">
+      <button type="button" class="moon-btn" data-sel="poya:${i}" aria-pressed="false">
+        <span class="moon">${moonSVG}</span>
+        <span class="poya-mon">${mon(p.date)}</span>
+        <span class="poya-name">${t("countdown.poyaName", { name: p.name })}</span>
+        <span class="poya-day">${short(p.date)}</span>
+      </button>
+      ${tags.map(f => `<button type="button" class="fest-tag" data-sel="fest:${f.it.id}" aria-pressed="false">${itemName(c.id, f.it.id)}</button>`).join("")}
+    </li>`;
+  }).join("");
   const unit = (u, key) => `<div class="cd-unit"><b data-cd="${u}">00</b><span>${t("countdown." + key)}</span></div>`;
   return `
-  <section class="countdown" data-countdown aria-labelledby="cd-title">
-    <div class="countdown-media">${img(first.it.file, { w: 1280, alt: "", cls: "cd-img" })}</div>
-    <div class="countdown-inner">
-      <div class="kicker"><span class="pulse" aria-hidden="true"></span>${t("countdown.kicker")}</div>
-      <h2 id="cd-title" data-cd-title>${t("countdown.to", { name: itemName(c.id, first.it.id) })}</h2>
+  <section class="poya-cal" data-countdown data-first="${first ? "fest:" + first.it.id : "poya:0"}" aria-labelledby="poya-title">
+    <h2 id="poya-title" class="title">${t("countdown.poyaTitle")}</h2>
+    <p class="lead">${t("countdown.poyaIntro")}</p>
+    <div class="poya-scroll"><ol class="poya-row">${cols}</ol></div>
+    <div class="cd-bar">
+      <h3 data-cd-title></h3>
       <div class="cd-clock" role="timer" aria-live="off">${unit("d", "days")}${unit("h", "hours")}${unit("m", "minutes")}${unit("s", "seconds")}</div>
       <p class="cd-date" data-cd-date></p>
-      <div class="cd-chips" role="group" aria-label="${esc(t("countdown.choose"))}">
-        ${fests.map(f => `<button type="button" class="cd-chip" data-fest="${f.it.id}" aria-pressed="${f.it.id === first.it.id}">
-          <strong>${itemName(c.id, f.it.id)}</strong><small>${f.d ? relDays(f.d) : t("countdown.tba")}</small></button>`).join("")}
-      </div>
     </div>
   </section>`;
 }
 function initCountdown() {
   const box = $("[data-countdown]");
   if (!box) return;
-  const c = categories.find(x => x.id === "culture");
-  let sel = $(".cd-chip[aria-pressed=true]", box).dataset.fest;
+  const c = categories.find(x => x.id === "culture"), moons = upcomingPoyas();
+  let sel = box.dataset.first;
   const units = { d: $('[data-cd="d"]', box), h: $('[data-cd="h"]', box), m: $('[data-cd="m"]', box), s: $('[data-cd="s"]', box) };
+  const target = () => {
+    const [kind, v] = sel.split(":");
+    if (kind === "poya") { const p = moons[+v]; return { d: p.date, name: t("countdown.poyaName", { name: p.name }) }; }
+    const it = c.items.find(x => x.id === v); return { d: nextDate(it), name: itemName("culture", v) };
+  };
   function tick() {
-    const it = c.items.find(x => x.id === sel), d = nextDate(it);
-    let ms = d ? Math.max(0, d - Date.now()) : 0;
+    const { d } = target();
+    const ms = d ? Math.max(0, d - Date.now()) : 0;
     const v = { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
     for (const k in units) units[k].textContent = k === "d" ? numFmt(v.d) : pad2(v[k]);
-    $("[data-cd-date]", box).innerHTML = d ? `${ico.cal}${dateFmt(d)}${ms === 0 ? ` · <b>${t("countdown.today")}</b>` : ""}` : `${ico.cal}${t("countdown.tba")}`;
+    $("[data-cd-date]", box).innerHTML = d ? `${dateFmt(d)}${ms === 0 ? ` · <b>${t("countdown.today")}</b>` : ""}` : t("countdown.tba");
   }
-  $(".cd-chips", box).onclick = e => {
-    const b = e.target.closest(".cd-chip");
-    if (!b) return;
-    sel = b.dataset.fest;
-    $$(".cd-chip", box).forEach(x => x.setAttribute("aria-pressed", x === b));
-    $("[data-cd-title]", box).textContent = t("countdown.to", { name: itemName("culture", sel) });
-    const im = $(".cd-img", box), it = c.items.find(x => x.id === sel);
-    im.classList.remove("broken"); im.src = commons(it.file, 1280);
+  function select(key, scroll) {
+    sel = key;
+    $$("[data-sel]", box).forEach(b => b.setAttribute("aria-pressed", b.dataset.sel === key));
+    $("[data-cd-title]", box).textContent = t("countdown.to", { name: target().name });
+    const btn = $(`[data-sel="${key}"]`, box), sc = $(".poya-scroll", box);
+    if (scroll && btn && sc.scrollWidth > sc.clientWidth) {
+      const li = btn.closest(".poya");
+      sc.scrollLeft = li.offsetLeft - sc.clientWidth / 2 + li.offsetWidth / 2;
+    }
     tick();
-  };
-  tick();
+  }
+  box.addEventListener("click", e => { const b = e.target.closest("[data-sel]"); if (b) select(b.dataset.sel, false); });
+  select(sel, true);
   const timer = setInterval(tick, 1000);
   onCleanup(() => clearInterval(timer));
 }
@@ -635,7 +658,6 @@ function spotHTML(c) {
   <section class="spot">
     <div class="spot-bg">${img(c.spot.file, { w: 1280, alt: "" })}</div>
     <div class="spot-inner">
-      <div class="kicker">${t("cats.adventure.spot.kicker")}</div>
       <h2 class="title">${t("cats.adventure.spot.title")}</h2>
       <p class="lead">${t("cats.adventure.spot.intro")}</p>
       <div class="spot-grid">${card("surfing")}${card("windsurfing")}</div>
@@ -649,18 +671,18 @@ function catPage(c) {
   if (c.id === "culture") body += countdownHTML(c);
   if (c.moments) {
     const list = c.moments.map(id => gallery.find(g => g.id === id)).filter(Boolean);
-    body += `<section class="moments"><div class="kicker">${t("gallery.kicker")}</div><h2 class="title">${t("home.galTitle")}</h2>
+    body += `<section class="moments"><h2 class="title">${t("home.galTitle")}</h2>
       <div class="masonry" data-gallery-list="ids:${c.moments.join(",")}">${list.map((g, i) => tile(g, i)).join("")}</div>
       <a class="textlink" href="#gallery">${t("home.galCta")}</a></section>`;
   }
   if (c.id === "adventure") body += spotHTML(c);
   if (c.id === "wildlife") {
     const land = c.items.filter(i => !i.sea), sea = c.items.filter(i => i.sea);
-    body += land.map((it, i) => itemRow(c, it, i)).join("");
+    body += land.map((it, i) => itemRow(c, it, i, i ? "row" : "feature")).join("");
     body += `<h2 class="subhead"><span>${t("cats.wildlife.sea")}</span></h2>`;
     body += sea.map((it, i) => itemRow(c, it, i + land.length)).join("");
   } else {
-    body += c.items.map((it, i) => itemRow(c, it, i)).join("");
+    body += c.items.map((it, i) => itemRow(c, it, i, i || c.spot ? "row" : "feature")).join("");
   }
   const others = categories.filter(x => x.id !== c.id);
   return `
@@ -668,8 +690,8 @@ function catPage(c) {
     ${img(c.file, { w: 1280, fb: c.fb, alt: "", cls: "cat-hero-img", eager: true })}
     <div class="cat-hero-copy">
       <a class="crumb" href="#explore">${ico.arrow}${t("common.allCategories")}</a>
-      <div class="kicker">${t(`${k}.eyebrow`)}</div>
       <h1>${catName(c.id)}</h1>
+      <p class="cat-eyebrow">${t(`${k}.eyebrow`)}</p>
       <p>${t(`${k}.summary`)}</p>
     </div>
   </section>
@@ -678,7 +700,7 @@ function catPage(c) {
     <p class="lead big">${t(`${k}.intro`)}</p>
     ${body}
     <section class="more">
-      <div class="kicker">${t("common.explore")}</div>
+      <h2 class="sub-h">${t("common.allCategories")}</h2>
       ${catCards(others)}
     </section>
   </div>`;
@@ -694,7 +716,6 @@ function memorable() {
     ${slides.map((s, i) => `<img class="ms-slide${i === 0 ? " on" : ""}" src="${s.src}" alt="" style="object-position:${s.pos || "50% 50%"}"${i ? ' loading="lazy"' : ""} decoding="async">`).join("")}
     <div class="ms-shade"></div>
     <div class="ms-copy">
-      <div class="kicker">${t("memorable.kicker")}</div>
       <h1>${t("memorable.title")}</h1>
       <p class="intro">${t("memorable.intro")}</p>
       <div class="row">
@@ -705,17 +726,17 @@ function memorable() {
     <div class="ms-bars" aria-hidden="true">${slides.map((_, i) => `<i${i === 0 ? ' class="on"' : ""}></i>`).join("")}</div>
   </section>
   <section class="page mem mem-body">
-    <div class="kicker">${t("memorable.occKicker")}</div>
+    <h2 class="sub-h">${t("memorable.occKicker")}</h2>
     <div class="occ-grid">${Object.keys(occ).map(k => `
       <article class="occ"><span class="occ-ico">${occ[k]}</span><h2>${t(`memorable.occasions.${k}.name`)}</h2><p>${t(`memorable.occasions.${k}.text`)}</p></article>`).join("")}
     </div>
 
-    <div class="kicker">${t("memorable.stepsKicker")}</div>
+    <h2 class="sub-h">${t("memorable.stepsKicker")}</h2>
     <ol class="steps">${["1", "2", "3"].map(s => `
       <li><b>${numFmt(Number(s))}</b><div><h3>${t(`memorable.steps.${s}.name`)}</h3><p>${t(`memorable.steps.${s}.text`)}</p></div></li>`).join("")}
     </ol>
 
-    <div class="kicker">${t("memorable.photosKicker")}</div>
+    <h2 class="sub-h">${t("memorable.photosKicker")}</h2>
     <div class="masonry" data-gallery-list="celebrations">${pics.map((g, i) => tile(g, i)).join("")}</div>
 
     <div class="cta-band">
@@ -989,7 +1010,6 @@ function render() {
   initGalleryTiles();
   if (key === "plan") setupPlan();
   if (key === "credits") loadCredits();
-  initReveal();
   onScroll();
 }
 $(".skip").onclick = e => { e.preventDefault(); main.focus(); };

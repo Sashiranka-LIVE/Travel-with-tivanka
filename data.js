@@ -66,6 +66,13 @@ const categories = [
   ]}
 ];
 
+/* Full-moon Poya public holidays (Sri Lanka). Add the next year's dates when they are gazetted. */
+const poyas = [
+  ["2026-12-23", "Unduvap"], ["2027-01-22", "Duruthu"], ["2027-02-20", "Navam"], ["2027-03-22", "Madin"],
+  ["2027-04-20", "Bak"], ["2027-05-19", "Vesak"], ["2027-06-18", "Poson"], ["2027-07-18", "Esala"],
+  ["2027-08-16", "Nikini"], ["2027-09-15", "Binara"], ["2027-10-15", "Vap"], ["2027-11-13", "Il"], ["2027-12-13", "Unduvap"]
+];
+
 const journeys = [
   { id: "rock-rail", file: "Sigiriya,_taken_from_Pidurangala_Rock.jpg", fb: "hero.jpg", pick: "sigiriya" },
   { id: "southern-shore", file: "Galle_Fort_wall_and_lighthouse.jpg", fb: "coast.jpg", pick: "galle" },

@@ -498,7 +498,10 @@ I18N["en"] = {
   "tomorrow": "tomorrow",
   "tba": "Dates announced each year",
   "choose": "Choose a festival",
-  "dateLabel": "Next date"
+  "dateLabel": "Next date",
+  "poyaTitle": "The year by full moon",
+  "poyaIntro": "Every full moon in Sri Lanka is a Poya day — a public holiday when temples fill with pilgrims dressed in white, many shops close and alcohol isn't sold. The big festivals follow the moon too. Pick a moon or a festival to count down to it.",
+  "poyaName": "{name} Poya"
  },
  "memorable": {
   "kicker": "Memorable Days",
