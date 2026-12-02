@@ -1237,3 +1237,19 @@ body.bot-open .fab-wa{opacity:0;pointer-events:none}
 
 /* hero: no progress bar / counter / pause button */
 .hero .hero-foot,.hero .hero-arrows{display:none}
+/* home page: live clock instead of the header logo */
+.hdr-clock{display:none}
+body.home .site-header .brand .logo-svg{display:none}
+body.home .site-header .brand .hdr-clock{display:flex;flex-direction:column;gap:5px;color:#fff;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.ck-time{display:flex;align-items:baseline;gap:2px;font-family:var(--display);font-variant-numeric:tabular-nums}
+.ck-hm{font-size:clamp(34px,3vw,46px);font-weight:700;letter-spacing:.01em}
+.ck-s{font-size:clamp(20px,1.7vw,26px);font-weight:600;color:var(--gold);min-width:1.28em}
+.ck-ap{font-size:clamp(13px,1vw,15px);font-weight:700;letter-spacing:.08em;margin-inline-start:4px;opacity:.85}
+.ck-meta{display:flex;align-items:center;gap:7px;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.ck-date::before{content:"·";margin-inline-end:7px;opacity:.6}
+.ck-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(24,201,100,.6);animation:ckpulse 2s ease-out infinite}
+@keyframes ckpulse{0%{box-shadow:0 0 0 0 rgba(24,201,100,.6)}100%{box-shadow:0 0 0 8px rgba(24,201,100,0)}}
+body.scrolled .ck-hm{font-size:clamp(28px,2.4vw,38px)}
+@media (max-width:860px){.ck-hm{font-size:30px}.ck-s{font-size:19px}.ck-ap{font-size:12px}.ck-meta{font-size:9.5px;letter-spacing:.1em;gap:5px}.ck-date::before{margin-inline-end:5px}}
+@media (max-width:370px){.ck-hm{font-size:26px}.ck-s{font-size:16px}.ck-meta .ck-date{display:none}}
+@media (prefers-reduced-motion:reduce){.ck-dot{animation:none}}

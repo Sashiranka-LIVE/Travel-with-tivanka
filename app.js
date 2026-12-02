@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261204g"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261204h"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -1109,3 +1109,26 @@ function initHeroLogo() {
   };
   requestAnimationFrame(tick);
 }
+
+
+/* ---------- header clock (home page): live Sri Lanka time ---------- */
+(function clock() {
+  const box = document.querySelector(".hdr-clock"); if (!box) return;
+  const hm = box.querySelector(".ck-hm"), sec = box.querySelector(".ck-s"), ap = box.querySelector(".ck-ap"),
+        where = box.querySelector(".ck-where"), date = box.querySelector(".ck-date");
+  let lastLang = "";
+  const tick = () => {
+    const now = new Date(), l = document.documentElement.lang || "en";
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Colombo", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true }).formatToParts(now);
+    const g = k => (parts.find(p => p.type === k) || {}).value || "";
+    hm.textContent = `${g("hour")}:${g("minute")}`; sec.textContent = `:${g("second")}`; ap.textContent = g("dayPeriod");
+    if (l !== lastLang || !now.getSeconds()) {
+      lastLang = l;
+      try { where.textContent = new Intl.DisplayNames([l], { type: "region" }).of("LK"); } catch (e) { where.textContent = "Sri Lanka"; }
+      date.textContent = new Intl.DateTimeFormat(l, { timeZone: "Asia/Colombo", weekday: "short", day: "numeric", month: "short" }).format(now);
+    }
+    box.setAttribute("title", `${where.textContent} · ${hm.textContent}${sec.textContent} ${ap.textContent}`);
+  };
+  tick();
+  setTimeout(() => { tick(); setInterval(tick, 1000); }, 1000 - (Date.now() % 1000));
+})();
