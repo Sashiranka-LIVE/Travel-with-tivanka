@@ -1147,3 +1147,16 @@ main.enter>*{animation-duration:.35s}
   .cat-grid .card:nth-child(1) small::before,.cat-grid .card:nth-child(4):nth-last-child(3) small::before{margin-bottom:6px}
   .cat-grid .card:nth-child(1) h3,.cat-grid .card:nth-child(4):nth-last-child(3) h3{font-size:clamp(28px,8.4vw,36px);margin-top:4px}
 }
+/* home: big animated brand logo replaces the script title */
+.hero-brand{margin:0;line-height:0}
+.hero-logo{display:block;width:min(38vw,70svh,640px);margin-inline-start:-.6vw}
+.hero-logo svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 26px rgba(0,0,0,.55))}
+.hero-logo .hl-stars{mix-blend-mode:normal}
+[dir=rtl] .hero-logo{margin-inline-start:0}
+@media (max-width:860px){
+  .hero-head .hero-brand{flex:0 0 100%;order:1}
+  .hero-logo{width:min(86vw,420px);margin-inline-start:-6px}
+}
+@media (max-width:860px) and (max-height:760px){
+  .hero-logo{width:min(74vw,330px)}
+}

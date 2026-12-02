@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261204c"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261204d"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -250,8 +250,7 @@ function home() {
     <div class="timer" aria-hidden="true"><i></i></div>
 
     <div class="hero-head">
-      <svg class="spark-lines" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 30 20 40M28 10l3 18M48 4l-7 20" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
-      <h1 class="script-title"><span class="l1">${t("island.l1")}</span><span class="l2">${t("island.l2")}<svg class="swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18C80 6 190 3 296 8" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span></h1>
+      <h1 class="hero-brand"><span class="sr-only">Travel With Tivanka — ${t("island.l1")} ${t("island.l2")}</span><span class="hero-logo" aria-hidden="true"></span></h1>
       <a class="btn-pill" href="#explore">${t("island.cta")}<svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       <p class="head-sub">${t("island.sub")}</p>
       <a class="btn-pop" href="#memorable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>${t("memorable.cta")}</a>
@@ -999,7 +998,7 @@ function render() {
   window.scrollTo(0, 0);
   const banner = $(".cat-hero-img", main);
   if (banner) { const ok = () => banner.classList.add("ready"); banner.complete && banner.naturalWidth ? ok() : (banner.onload = ok, banner.onerror = ok); }
-  if (key === "home") initHero();
+  if (key === "home") { initHero(); initHeroLogo(); }
   initMemos();
   initCountdown();
   initGalleryTiles();
@@ -1010,3 +1009,103 @@ function render() {
 $(".skip").onclick = e => { e.preventDefault(); main.focus(); };
 window.addEventListener("hashchange", () => { closeLightbox(); render(); main.focus({ preventScroll: true }); });
 setLang(detectLang(), false);
+
+
+/* ---------- home: big animated brand logo ----------
+   Built from the footer logo paths. The fairy's raised arm is cut out with a
+   clip-path and swings around the shoulder; colourful stars pop out of her
+   fingertips, follow the hand and drift over the name. */
+const HL_ARM = "M50 29.6 L49.6 26.6 L51.2 24.4 L55.6 20.1 L58.6 16.4 L61.2 13 L63.2 11.4 L66 9.2 L69.5 7.6 L73.5 8.2 L74.6 10.6 L72.6 14.2 L68.6 17.6 L64.2 16.4 L62.2 17.6 L59.6 20.8 L57 23.4 L55.4 26.6 L53.2 29.8 Z";
+const HL_PIVOT = [51.2, 27.6];     // shoulder
+const HL_TIP = [70.6, 10.2];       // fingertips
+const HL_COLORS = ["#FFD400", "#18C964", "#FF4D5E", "#FFFFFF", "#4FC3F7", "#FF9F1C", "#B98CFF"];
+function starPath(r, pts = 5, inner = .45) {
+  let d = "";
+  for (let i = 0; i < pts * 2; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / pts, rr = i % 2 ? r * inner : r;
+    d += (i ? "L" : "M") + (Math.cos(a) * rr).toFixed(2) + " " + (Math.sin(a) * rr).toFixed(2);
+  }
+  return d + "Z";
+}
+function initHeroLogo() {
+  const host = $(".hero-logo"), src = $(".footer-brand .logo-svg");
+  if (!host || !src) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const paths = [...src.querySelectorAll(":scope > path")];
+  const fairy = paths.find(p => p.getAttribute("transform"));
+  const rest = paths.filter(p => p !== fairy).map(p => {
+    const c = p.cloneNode(true);
+    if ((c.getAttribute("fill") || "").startsWith("url(")) c.setAttribute("fill", "url(#hlG)");
+    return c.outerHTML;
+  }).join("");
+  const fd = fairy.getAttribute("d");
+  host.innerHTML = `<svg viewBox="-4 -14 292 128" overflow="visible">
+    <defs>
+      <linearGradient id="hlG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f2f2f2"/><stop offset="1" stop-color="#b4b4b4"/></linearGradient>
+      <clipPath id="hlBody" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="M-20 -30H300V130H-20Z ${HL_ARM}"/></clipPath>
+      <clipPath id="hlArmC" clipPathUnits="userSpaceOnUse"><path d="${HL_ARM}"/></clipPath>
+      <path id="hlFairy" d="${fd}" transform="scale(0.06803)" fill="url(#hlG)" fill-rule="evenodd"/>
+      <filter id="hlGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g class="hl-fairy">
+      <g clip-path="url(#hlBody)"><use href="#hlFairy"/></g>
+      <g class="hl-arm"><g clip-path="url(#hlArmC)"><use href="#hlFairy"/></g></g>
+    </g>
+    <g class="hl-text">${rest}</g>
+    <g class="hl-stars" filter="url(#hlGlow)"></g>
+  </svg>`;
+  const svg = host.firstElementChild, arm = svg.querySelector(".hl-arm"), fairyG = svg.querySelector(".hl-fairy"), layer = svg.querySelector(".hl-stars");
+  const stars = [];
+  const add = (x, y, burst) => {
+    const kind = Math.random(), r = burst ? 1.8 + Math.random() * 2.2 : 1.3 + Math.random() * 2.4;
+    const el = document.createElementNS(NS, kind < .12 ? "circle" : "path");
+    if (kind < .12) el.setAttribute("r", (r * .45).toFixed(2));
+    else el.setAttribute("d", kind < .3 ? starPath(r, 4, .32) : starPath(r));
+    el.setAttribute("fill", HL_COLORS[Math.random() * HL_COLORS.length | 0]);
+    layer.appendChild(el);
+    const ang = burst ? Math.random() * Math.PI * 2 : (-.42 + Math.random() * .62); // a stream to the right, over the name
+    const sp = burst ? 14 + Math.random() * 18 : 34 + Math.random() * 46;
+    stars.push({ el, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - (burst ? 4 : 2), rot: Math.random() * 360, vr: (Math.random() - .5) * 220,
+      age: 0, life: burst ? 1.2 + Math.random() * .8 : 2.2 + Math.random() * 1.8, tw: 6 + Math.random() * 9, ph: Math.random() * 6 });
+  };
+  if (reduced.matches) {          // still picture: a few stars by the hand
+    for (let i = 0; i < 14; i++) { add(HL_TIP[0] + 6 + i * 13 + Math.random() * 6, HL_TIP[1] - 6 + Math.random() * 10); }
+    stars.forEach(s => s.el.setAttribute("transform", `translate(${s.x} ${s.y}) rotate(${s.rot})`));
+    return;
+  }
+  const PERIOD = 2.8, AMP = 9;   // seconds per swing, degrees
+  let last = performance.now(), t0 = last, acc = 0, prevV = 0;
+  const tick = now => {
+    if (!svg.isConnected) return;
+    requestAnimationFrame(tick);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (document.hidden || dt <= 0) return;
+    const t = (now - t0) / 1000;
+    const a = -AMP * Math.sin(t * 2 * Math.PI / PERIOD);            // negative = hand up
+    const v = Math.cos(t * 2 * Math.PI / PERIOD);
+    arm.setAttribute("transform", `rotate(${a.toFixed(2)} ${HL_PIVOT[0]} ${HL_PIVOT[1]})`);
+    fairyG.setAttribute("transform", `translate(0 ${(Math.sin(t * 2 * Math.PI / (PERIOD * 2)) * 1.4).toFixed(2)})`);
+    // fingertip position after the swing (+ body float)
+    const rad = a * Math.PI / 180, dx = HL_TIP[0] - HL_PIVOT[0], dy = HL_TIP[1] - HL_PIVOT[1];
+    const fy = Math.sin(t * 2 * Math.PI / (PERIOD * 2)) * 1.4;
+    const tx = HL_PIVOT[0] + dx * Math.cos(rad) - dy * Math.sin(rad), ty = HL_PIVOT[1] + dx * Math.sin(rad) + dy * Math.cos(rad) + fy;
+    // a sprinkle that is busier while the hand moves, and a pop at the top of each swing
+    const speed = Math.abs(v);
+    acc += dt * (7 + speed * 16);
+    while (acc >= 1) { acc -= 1; add(tx + (Math.random() - .5) * 2, ty + (Math.random() - .5) * 2, false); }
+    if (prevV > 0 && v <= 0) for (let i = 0; i < 9; i++) add(tx, ty, true);
+    prevV = v;
+    for (let i = stars.length - 1; i >= 0; i--) {
+      const s = stars[i]; s.age += dt;
+      if (s.age >= s.life) { s.el.remove(); stars.splice(i, 1); continue; }
+      s.vx *= 1 - dt * .55; s.vy = s.vy * (1 - dt * .7) + dt * 5;   // drag + gentle fall
+      s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt;
+      const k = s.age / s.life;
+      const pop = k < .12 ? (k / .12) * 1.35 : k < .22 ? 1.35 - (k - .12) / .1 * .35 : 1 - Math.max(0, (k - .7) / .3);
+      const blink = .55 + .45 * Math.sin(s.ph + s.age * s.tw);
+      s.el.setAttribute("transform", `translate(${s.x.toFixed(2)} ${s.y.toFixed(2)}) rotate(${s.rot.toFixed(1)}) scale(${Math.max(0, pop).toFixed(3)})`);
+      s.el.setAttribute("opacity", (blink * (k > .75 ? (1 - k) / .25 : 1)).toFixed(2));
+    }
+  };
+  requestAnimationFrame(tick);
+}
