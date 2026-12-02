@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261204a"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261204b"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -863,7 +863,7 @@ function journeysPage() {
 function about() {
   return page(t("about.kicker"), t("about.title"), `
     <div class="brand-story">
-      <figure class="brand-card"><img src="images/business-card.jpg" alt="Travel With Tivanka — travel agent and tour operator, Sri Lanka. Phone +94 77 447 0090" width="1844" height="853" loading="lazy"></figure>
+      <figure class="brand-card"><img src="images/business-card.jpg?v=bw1" alt="Travel With Tivanka — travel agent and tour operator, Sri Lanka. Phone +94 77 447 0090" width="1844" height="853" loading="lazy"></figure>
       <div><p>${t("about.p1")}</p><p>${t("about.p2")}</p><a class="btn" href="#contact">${t("about.cta")}</a></div>
     </div>`);
 }

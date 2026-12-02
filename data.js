@@ -118,3 +118,7 @@ const gallery = [
 /* Photos that play inside the "Brighten your memorable days" frame on the home page */
 const memorableSlides = ["proposal-beach", "birthday-van", "anniversary-hug", "anniversary-smile", "birthday-bus", "anniversary-table", "anniversary-kiss"];
 
+
+/* cache-bust the watermarked photos whenever the watermark changes */
+const PHOTO_V = "bw1";
+gallery.forEach(g => { ["src", "thumb", "poster"].forEach(k => { if (g[k] && g[k].startsWith("gallery/")) g[k] += "?v=" + PHOTO_V; }); });
