@@ -978,3 +978,10 @@ main.enter>*{animation-duration:.35s}
   .btn-pop{height:44px;font-size:14.5px;margin-top:14px}
 }
 @media (prefers-reduced-motion:reduce){.btn-pop{animation:none}}
+
+/* loader: feathers land, then the finished feather lettering appears in their place */
+.ld-travel{opacity:0;animation:none;transition:opacity .7s ease}
+.loader.formed .ld-travel{opacity:1}
+.ld-feathers{transition:opacity .8s ease .15s}
+.loader.formed .ld-feathers{opacity:0}
+.ld-mark .ld-logo{filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
