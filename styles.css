@@ -1090,3 +1090,5 @@ main.enter>*{animation-duration:.35s}
 .loader.leaving .ld-sign{opacity:0;transition:opacity .4s}
 
 .contact-grid{max-width:1200px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+/* loader signature: plain black, no glow */
+.ld-sign{filter:contrast(1.6) brightness(0);width:clamp(72px,7vw,112px)}
