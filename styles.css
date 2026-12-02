@@ -71,7 +71,7 @@ body.scrolled .site-header .logo-svg{height:clamp(40px,3.4vw,50px)}
 .menu[aria-expanded=true] span:last-child{top:19px;transform:rotate(-45deg)}
 
 /* ---------- hero ---------- */
-.hero{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:620px;background:linear-gradient(135deg,#17352c,#0b1512);color:#fff}
+.hero{position:relative;isolation:isolate;overflow:hidden;touch-action:pan-y;height:100svh;min-height:620px;background:linear-gradient(135deg,#17352c,#0b1512);color:#fff}
 .hero-bg,.grow-layer,.shade{position:absolute;inset:0}
 .hero-bg{z-index:0}
 .hero .bg{width:100%;height:100%;object-fit:cover;transition:filter .6s}
@@ -102,7 +102,7 @@ body.scrolled .site-header .logo-svg{height:clamp(40px,3.4vw,50px)}
 .pill:hover{background:rgba(255,255,255,.16);border-color:#fff}
 
 .rail{position:absolute;z-index:5;inset-inline-start:42vw;inset-inline-end:0;top:42%;display:flex;gap:1.5vw;padding:18px 0 22px;margin-top:-18px;overflow:hidden}
-.rcard{position:relative;flex:0 0 var(--cw);aspect-ratio:2/3;border-radius:clamp(8px,.9vw,14px);overflow:hidden;text-align:start;background:linear-gradient(160deg,#27483d,#0f201b);box-shadow:0 14px 30px rgba(0,0,0,.45);transition:transform .35s var(--ease),box-shadow .35s}
+.rcard{position:relative;flex:0 0 var(--cw);aspect-ratio:2/3;border-radius:clamp(16px,1.5vw,24px);overflow:hidden;text-align:start;background:linear-gradient(160deg,#27483d,#0f201b);box-shadow:0 14px 30px rgba(0,0,0,.45);transition:transform .35s var(--ease),box-shadow .35s}
 .rcard[hidden]{display:none}
 .rcard:hover{transform:translateY(-6px);box-shadow:0 22px 38px rgba(0,0,0,.55)}
 .rcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -490,3 +490,13 @@ body.menu-open .fab-wa{opacity:0;pointer-events:none}
 
 .site-footer{padding-inline-end:calc(var(--pad) + 200px)}
 @media (max-width:860px){.site-footer{padding-inline-end:var(--pad);padding-bottom:96px}}
+
+.swipe-hint{display:none}
+@media (max-width:860px){
+  .arrows{display:none}
+  .rcard{border-radius:18px}
+  .rcard:hover{transform:none}
+  .swipe-hint{display:inline-flex;align-items:center;gap:7px;font:500 11px/1 var(--body);letter-spacing:var(--track);text-transform:var(--caps);color:rgba(255,255,255,.8);white-space:nowrap}
+  .swipe-hint svg{width:22px;height:22px;color:var(--gold);animation:swipe 2.4s ease-in-out infinite}
+  @keyframes swipe{0%,100%{transform:translateX(0)}40%{transform:translateX(-6px)}70%{transform:translateX(5px)}}
+}

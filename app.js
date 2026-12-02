@@ -10,6 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
+const ASSET_V = "20261202c"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -44,7 +45,7 @@ function loadLang(l) {
   if (window.I18N && I18N[l]) return Promise.resolve();
   return new Promise((res, rej) => {
     const s = document.createElement("script");
-    s.src = `i18n/${l}.js`; s.onload = res; s.onerror = rej;
+    s.src = `i18n/${l}.js?v=${ASSET_V}`; s.onload = res; s.onerror = rej;
     document.head.append(s);
   });
 }
@@ -240,7 +241,7 @@ function home() {
     </div>
     <div class="rail" aria-label="${esc(t("hero.rail"))}">
       ${categories.map((x, i) => `
-        <button type="button" class="rcard" data-i="${i}" aria-label="${esc(t("hero.show", { name: catName(x.id) }))}">
+        <button type="button" class="rcard" data-i="${i}" aria-label="${esc(t("hero.discover", { name: catName(x.id) }))}">
           <img src="${commons(x.file, 960)}" data-fb="${x.fb || ""}" alt="" decoding="async">
           <span><small>${t(`cats.${x.id}.eyebrow`)}</small><strong>${catName(x.id)}</strong></span>
         </button>`).join("")}
@@ -250,6 +251,7 @@ function home() {
         <button type="button" class="arrow" data-prev aria-label="${esc(t("hero.prev"))}">${ico.chevL}</button>
         <button type="button" class="arrow" data-next aria-label="${esc(t("hero.next"))}">${ico.chevR}</button>
       </div>
+      <span class="swipe-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4.1-2.2L4.5 15a1.6 1.6 0 0 1 2.6-1.8L9 15"/><path d="M3 6h3M2 6l1.5-1.5M2 6l1.5 1.5M18 4h3m1 0-1.5-1.5M22 4l-1.5 1.5"/></svg>${t("hero.swipe")}</span>
       <span class="line" aria-hidden="true"><i></i></span>
       <button type="button" class="arrow small" data-playback aria-label="${esc(t("hero.pause"))}">${ico.pause}</button>
       <span class="count" aria-label="${esc(t("hero.counter"))}"><span>01</span></span>
@@ -332,13 +334,23 @@ function initHero() {
     let origin = before.get(cardEls[target]);
     if (offscreen(origin)) origin = before.get(cardEls.find(el => !el.hidden && el.style.order === "1")) || origin;
 
+    const radius = getComputedStyle(cardEls[0]).borderTopLeftRadius || "18px";
+    cardEls.forEach(el => { el.style.transform = ""; el.style.transition = ""; });
     layout(target);
     if (animate) {
       const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+      const lead = cardEls[(target + 1) % n];
       cardEls.forEach(el => {
         if (el.hidden) return;
         const from = before.get(el), to = el.getBoundingClientRect();
         const dx = from ? from.left - to.left : dir * flipX * (to.width + gap);
+        if (el === lead) { /* the next card pops forward with a zoom */
+          el.animate([
+            { transform: `translateX(${dx}px) scale(.84)`, opacity: from ? .85 : 0 },
+            { transform: "translateX(0) scale(1.07)", opacity: 1, offset: .62 },
+            { transform: "none", opacity: 1 }], { duration: 850, easing: "cubic-bezier(.34,1.3,.5,1)" });
+          return;
+        }
         if (Math.abs(dx) < 1) return;
         el.animate([{ transform: `translateX(${dx}px)`, opacity: from ? 1 : 0 }, { transform: "none", opacity: 1 }], { duration: 800, easing: EASE });
       });
@@ -350,7 +362,7 @@ function initHero() {
       g.className = "grow";
       g.style.backgroundImage = `url("${commons(c.file, 1280)}")`;
       growLayer.append(g);
-      const start = { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: "14px" };
+      const start = { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: radius };
       const end = { left: "0px", top: "0px", width: `${heroR.width}px`, height: `${heroR.height}px`, borderRadius: "0px" };
       g.animate([start, end], { duration: 850, easing: EASE, fill: "forwards" });
 
@@ -390,7 +402,50 @@ function initHero() {
     bg.dataset.fb = c.fb || "";
   }
 
-  cardEls.forEach(el => (el.onclick = () => go(Number(el.dataset.i), 1)));
+  let dragMoved = false;
+  cardEls.forEach(el => (el.onclick = async () => {
+    if (dragMoved) return;
+    const i = Number(el.dataset.i);
+    await go(i, 1);
+    if (!dead) location.hash = `#explore/${categories[i].id}`;
+  }));
+
+  /* touch: drag the cards with a finger, release to slide */
+  let sx = 0, sy = 0, axis = null, pid = null;
+  const visible = () => cardEls.filter(el => !el.hidden);
+  hero.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" || busy || e.target.closest(".memo,.hero-actions,.hero-foot")) return;
+    pid = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; dragMoved = false;
+  });
+  hero.addEventListener("pointermove", e => {
+    if (e.pointerId !== pid) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (axis === "x") clock?.pause();
+    }
+    if (axis !== "x") return;
+    dragMoved = true;
+    visible().forEach((el, k) => {
+      el.style.transition = "none";
+      el.style.transform = `translateX(${dx * (k === 0 ? 1 : .92)}px) scale(${k === 0 ? 1 - Math.min(Math.abs(dx), 160) / 1600 : 1})`;
+    });
+  });
+  const endDrag = e => {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    if (axis !== "x") return;
+    const dx = e.clientX - sx, fwd = isRTL() ? dx > 0 : dx < 0;
+    if (Math.abs(dx) > 50 && e.type === "pointerup") go(fwd ? (cur + 1) % n : (cur - 1 + n) % n, fwd ? 1 : -1);
+    else {
+      visible().forEach(el => { el.style.transition = "transform .45s cubic-bezier(.34,1.4,.5,1)"; el.style.transform = ""; });
+      if (!hovering) clock?.play();
+    }
+    setTimeout(() => (dragMoved = false), 60);
+  };
+  hero.addEventListener("pointerup", endDrag);
+  hero.addEventListener("pointercancel", endDrag);
   $("[data-next]", hero).onclick = () => go((cur + 1) % n, 1);
   $("[data-prev]", hero).onclick = () => go((cur - 1 + n) % n, -1);
   playBtn.onclick = () => {

@@ -49,7 +49,8 @@ I18N["zh"] = {
   "play": "播放轮播",
   "discover": "探索{name}",
   "plan": "围绕{name}规划行程",
-  "counter": "主题"
+  "counter": "主题",
+  "swipe": "滑动浏览"
  },
  "island": {
   "title": "点亮你的难忘时刻",

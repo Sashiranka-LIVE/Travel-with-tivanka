@@ -49,7 +49,8 @@ I18N["en"] = {
   "play": "Play slideshow",
   "discover": "Explore {name}",
   "plan": "Plan a trip around {name}",
-  "counter": "Category"
+  "counter": "Category",
+  "swipe": "Swipe"
  },
  "island": {
   "title": "Brighten your memorable days",

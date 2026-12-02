@@ -49,7 +49,8 @@ I18N["ja"] = {
   "play": "スライドショーを再生",
   "discover": "{name}を見る",
   "plan": "{name}を楽しむ旅を計画する",
-  "counter": "カテゴリー"
+  "counter": "カテゴリー",
+  "swipe": "スワイプ"
  },
  "island": {
   "title": "大切な記念日を、もっと輝かせて",
