@@ -55,11 +55,11 @@ I18N["zh"] = {
  },
  "island": {
   "title": "点亮你的难忘时刻",
-  "sub": "生日、纪念日与专属惊喜",
+  "sub": "点亮你的难忘时刻",
   "cta": "了解详情",
   "label": "Travel With Tivanka 的难忘时刻——图片轮播",
-  "l1": "点亮你的",
-  "l2": "难忘时刻"
+  "l1": "探索斯里兰卡",
+  "l2": "与本地向导同行"
  },
  "home": {
   "catKicker": "六种方式，玩转这座岛屿",
@@ -572,7 +572,23 @@ I18N["zh"] = {
    "welcome-couple": "欢迎来到斯里兰卡！",
    "welcome-gift": "送给小旅行家的欢迎礼物",
    "welcome-group": "在科伦坡机场迎接旅行团",
-   "welcome-classic": "我们最早的接机时刻之一"
+   "welcome-classic": "我们最早的接机时刻之一",
+   "village-kitchen": "在乡村厨房里烹饪午餐",
+   "kovil-procession": "色彩缤纷的印度教神庙游行",
+   "lagoon-fisherman": "潟湖边的渔夫",
+   "fruit-stall": "路边水果摊的热带水果",
+   "boat-couple": "泛舟潟湖，头戴花冠",
+   "market": "当地市场的新鲜蔬菜",
+   "toddy": "采集人现场倒出的新鲜椰子酒",
+   "temple-group": "在寺庙供奉莲花",
+   "village-lunch": "乡村之旅中品尝当地美食",
+   "sunset-sky": "海上火红的落日",
+   "evening-beach": "金色傍晚的海滩",
+   "palm-pool": "泳池边的椰林",
+   "infinity-pool": "海边的无边泳池",
+   "coast-lagoon": "潟湖与大海交汇处",
+   "palm-sunset": "夕阳下的椰树剪影",
+   "quiet-bay": "绿树环抱的静谧海湾"
   }
  },
  "journeys": {

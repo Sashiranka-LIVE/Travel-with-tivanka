@@ -55,11 +55,11 @@ I18N["ja"] = {
  },
  "island": {
   "title": "大切な記念日を、もっと輝かせて",
-  "sub": "誕生日・結婚記念日・サプライズ",
+  "sub": "大切な記念日を、もっと輝かせて",
   "cta": "詳しく見る",
   "label": "Travel With Tivanka と過ごす記念日 — フォトスライドショー",
-  "l1": "大切な記念日を、",
-  "l2": "もっと輝かせて"
+  "l1": "スリランカを旅しよう",
+  "l2": "現地ガイドと一緒に"
  },
  "home": {
   "catKicker": "島を楽しむ6つのテーマ",
@@ -572,7 +572,23 @@ I18N["ja"] = {
    "welcome-couple": "ようこそスリランカへ！",
    "welcome-gift": "小さな旅人へささやかなウェルカムギフト",
    "welcome-group": "コロンボ空港でグループをお出迎え",
-   "welcome-classic": "初期のころのお出迎え"
+   "welcome-classic": "初期のころのお出迎え",
+   "village-kitchen": "村のキッチンでランチ作り",
+   "kovil-procession": "色鮮やかなヒンドゥー寺院の行列",
+   "lagoon-fisherman": "ラグーンの漁師",
+   "fruit-stall": "道端の屋台に並ぶトロピカルフルーツ",
+   "boat-couple": "花の冠をかぶってラグーンのボートツアー",
+   "market": "地元市場の新鮮な野菜",
+   "toddy": "採りたてのココナッツトディ",
+   "temple-group": "寺院で蓮の花をお供え",
+   "village-lunch": "村めぐりで地元の料理を味わう",
+   "sunset-sky": "海に沈む燃えるような夕日",
+   "evening-beach": "黄金色に染まる夕方のビーチ",
+   "palm-pool": "プールサイドのヤシの木",
+   "infinity-pool": "海辺のインフィニティプール",
+   "coast-lagoon": "ラグーンと海が出会う場所",
+   "palm-sunset": "夕日に浮かぶヤシのシルエット",
+   "quiet-bay": "木々に囲まれた静かな入り江"
   }
  },
  "journeys": {

@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261202h"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261202i"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -191,8 +191,8 @@ function memoHTML(variant) {
   </a>`;
 }
 function initMemos() {
-  $$(".memo").forEach(m => {
-    const slides = $$(".mslide", m), bars = $$(".memo-bars i", m);
+  $$("[data-slides]").forEach(m => {
+    const slides = $$(".ms-slide", m), bars = $$(".ms-bars i", m);
     if (slides.length < 2 || reduced.matches) return;
     let i = 0;
     const timer = setInterval(() => {
@@ -201,7 +201,7 @@ function initMemos() {
       i = (i + 1) % slides.length;
       if (i === 0) bars.forEach(b => b.classList.remove("done"));
       slides[i].classList.add("on"); bars[i].classList.add("on");
-    }, 3600);
+    }, 4200);
     onCleanup(() => clearInterval(timer));
   });
 }
@@ -281,7 +281,6 @@ function home() {
     </div>
 
     <div class="hero-foot">
-      <span class="swipe-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4.1-2.2L4.5 15a1.6 1.6 0 0 1 2.6-1.8L9 15"/><path d="M3 6h3M2 6l1.5-1.5M2 6l1.5 1.5M18 4h3m1 0-1.5-1.5M22 4l-1.5 1.5"/></svg>${t("hero.swipe")}</span>
       <span class="line" aria-hidden="true"><i></i></span>
       <div class="count-pill">
         <button type="button" class="play-btn" data-playback aria-label="${esc(t("hero.pause"))}">${ico.pause}</button>
@@ -338,7 +337,7 @@ function initHero() {
 
   categories.forEach(c => { const i = new Image(); i.src = commons(c.file, 1280); });
 
-  const layout = idx => cardEls.forEach((c, i) => { const o = (i - idx + n) % n; c.hidden = o === 0; c.style.order = o; c.classList.toggle("lead", o === 1); });
+  const layout = idx => cardEls.forEach((c, i) => { const o = (i - idx + n) % n; c.hidden = false; c.style.order = o; c.classList.toggle("lead", o === 0); });
   layout(0);
   lineFill.style.width = `${100 / n}%`;
 
@@ -364,14 +363,14 @@ function initHero() {
     const before = new Map(cardEls.map(el => [el, el.hidden ? null : el.getBoundingClientRect()]));
     const offscreen = r => !r || r.left > heroR.right - 24 || r.right < heroR.left + 24;
     let origin = before.get(cardEls[target]);
-    if (offscreen(origin)) origin = before.get(cardEls.find(el => !el.hidden && el.style.order === "1")) || origin;
+    if (offscreen(origin)) origin = before.get(cardEls[cur]) || origin;
 
     const radius = getComputedStyle(cardEls[0]).borderTopLeftRadius || "18px";
     cardEls.forEach(el => { el.style.transform = ""; el.style.transition = ""; });
     layout(target);
     if (animate) {
       const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
-      const lead = cardEls[(target + 1) % n];
+      const lead = cardEls[target];
       cardEls.forEach(el => {
         if (el.hidden) return;
         const from = before.get(el), to = el.getBoundingClientRect();
@@ -384,6 +383,10 @@ function initHero() {
           return;
         }
         if (Math.abs(dx) < 1) return;
+        if (Math.abs(dx) > (to.width + gap) * 1.6) { /* card wrapping round to the other end: fade it in */
+          el.animate([{ transform: `translateX(${dir * flipX * (to.width + gap)}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 700, easing: EASE });
+          return;
+        }
         el.animate([{ transform: `translateX(${dx}px)`, opacity: from ? 1 : 0 }, { transform: "none", opacity: 1 }], { duration: 800, easing: EASE });
       });
     }
@@ -396,7 +399,7 @@ function initHero() {
       growLayer.append(g);
       const start = { left: `${origin.left - heroR.left}px`, top: `${origin.top - heroR.top}px`, width: `${origin.width}px`, height: `${origin.height}px`, borderRadius: radius };
       const end = { left: "0px", top: "0px", width: `${heroR.width}px`, height: `${heroR.height}px`, borderRadius: "0px" };
-      g.animate([start, end], { duration: 850, easing: EASE, fill: "forwards" });
+      g.animate([{ ...start, filter: "blur(0px)" }, { ...end, filter: "blur(7px)" }], { duration: 850, easing: EASE, fill: "forwards" });
 
       const out = copy.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-14px)" }], { duration: 320, easing: "ease-in", fill: "forwards" });
       await out.finished;
@@ -437,8 +440,8 @@ function initHero() {
   cardEls.forEach(el => (el.onclick = async () => {
     if (dragMoved) return;
     const i = Number(el.dataset.i);
-    await go(i, 1);
-    if (!dead) location.hash = `#explore/${categories[i].id}`;
+    if (i === cur && !busy) location.hash = `#explore/${categories[i].id}`;
+    else go(i, 1);
   }));
 
   /* touch: drag the cards with a finger, release to slide */
@@ -644,6 +647,12 @@ function catPage(c) {
   const k = `cats.${c.id}`;
   let body = "";
   if (c.id === "culture") body += countdownHTML(c);
+  if (c.moments) {
+    const list = c.moments.map(id => gallery.find(g => g.id === id)).filter(Boolean);
+    body += `<section class="moments"><div class="kicker">${t("gallery.kicker")}</div><h2 class="title">${t("home.galTitle")}</h2>
+      <div class="masonry" data-gallery-list="ids:${c.moments.join(",")}">${list.map((g, i) => tile(g, i)).join("")}</div>
+      <a class="textlink" href="#gallery">${t("home.galCta")}</a></section>`;
+  }
   if (c.id === "adventure") body += spotHTML(c);
   if (c.id === "wildlife") {
     const land = c.items.filter(i => !i.sea), sea = c.items.filter(i => i.sea);
@@ -679,21 +688,23 @@ function catPage(c) {
 function memorable() {
   const occ = { birthday: ico.cake, anniversary: ico.heart, proposal: ico.rings, welcome: ico.plane };
   const pics = gallery.filter(g => g.cat === "celebrations");
+  const slides = memorableSlides.map(s => gallery.find(g => g.id === s)).filter(Boolean);
   return `
-  <section class="page mem">
-    <div class="mem-hero">
-      <div>
-        <div class="kicker">${t("memorable.kicker")}</div>
-        <h1>${t("memorable.title")}</h1>
-        <p class="intro">${t("memorable.intro")}</p>
-        <div class="row">
-          <a class="btn" href="${waLink(t("memorable.wa"))}" target="_blank" rel="noopener">${ico.wa}${t("memorable.cta")}</a>
-          <a class="btn ghost" href="#plan/celebration">${t("nav.plan")}</a>
-        </div>
+  <section class="mem-stage" data-slides>
+    ${slides.map((s, i) => `<img class="ms-slide${i === 0 ? " on" : ""}" src="${s.src}" alt="" style="object-position:${s.pos || "50% 50%"}"${i ? ' loading="lazy"' : ""} decoding="async">`).join("")}
+    <div class="ms-shade"></div>
+    <div class="ms-copy">
+      <div class="kicker">${t("memorable.kicker")}</div>
+      <h1>${t("memorable.title")}</h1>
+      <p class="intro">${t("memorable.intro")}</p>
+      <div class="row">
+        <a class="btn" href="${waLink(t("memorable.wa"))}" target="_blank" rel="noopener">${ico.wa}${t("memorable.cta")}</a>
+        <a class="btn ghost" href="#plan/celebration">${t("nav.plan")}</a>
       </div>
-      ${memoHTML("big")}
     </div>
-
+    <div class="ms-bars" aria-hidden="true">${slides.map((_, i) => `<i${i === 0 ? ' class="on"' : ""}></i>`).join("")}</div>
+  </section>
+  <section class="page mem mem-body">
     <div class="kicker">${t("memorable.occKicker")}</div>
     <div class="occ-grid">${Object.keys(occ).map(k => `
       <article class="occ"><span class="occ-ico">${occ[k]}</span><h2>${t(`memorable.occasions.${k}.name`)}</h2><p>${t(`memorable.occasions.${k}.text`)}</p></article>`).join("")}
@@ -738,6 +749,7 @@ function galleryPage(filter) {
     ${list.length ? `<div class="masonry" data-gallery-list="${f}">${list.map((g, i) => tile(g, i)).join("")}</div>` : `<p class="empty">${t("gallery.empty")}</p>`}`, "gallery-page");
 }
 function galleryList(f) {
+  if (f.startsWith("ids:")) return f.slice(4).split(",").map(id => gallery.find(g => g.id === id)).filter(Boolean);
   if (f === "all") return gallery;
   if (f === "videos") return gallery.filter(g => g.type === "video" || g.cat === "videos");
   return gallery.filter(g => g.cat === f);
@@ -903,7 +915,7 @@ function setupPlan() {
 
 function creditFiles() {
   const files = new Map();
-  const add = f => f && files.set(f, true);
+  const add = f => f && !/^images\//.test(f) && files.set(f, true);
   categories.forEach(c => { add(c.file); c.items.forEach(it => add(it.file)); if (c.spot) { add(c.spot.file); add(c.spot.surfing); add(c.spot.windsurfing); } });
   journeys.forEach(j => add(j.file));
   return [...files.keys()];

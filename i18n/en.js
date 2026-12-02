@@ -55,11 +55,11 @@ I18N["en"] = {
  },
  "island": {
   "title": "Brighten your memorable days",
-  "sub": "Birthdays, anniversaries & surprises",
+  "sub": "Brighten your memorable day",
   "cta": "See how",
   "label": "Memorable days with Travel With Tivanka — photo slideshow",
-  "l1": "Brighten Your",
-  "l2": "Memorable Days"
+  "l1": "Discover Sri Lanka",
+  "l2": "With a Local Guide"
  },
  "home": {
   "catKicker": "Six ways to see the island",
@@ -572,7 +572,23 @@ I18N["en"] = {
    "welcome-couple": "Welcome to Sri Lanka!",
    "welcome-gift": "A small welcome gift for a young traveller",
    "welcome-group": "Welcoming a group at Colombo airport",
-   "welcome-classic": "One of our first welcomes"
+   "welcome-classic": "One of our first welcomes",
+   "village-kitchen": "Cooking lunch in a village kitchen",
+   "kovil-procession": "A colourful kovil procession",
+   "lagoon-fisherman": "A fisherman at the lagoon",
+   "fruit-stall": "Tropical fruit at a roadside stall",
+   "boat-couple": "Flower crowns on a lagoon boat ride",
+   "market": "Fresh vegetables at the local market",
+   "toddy": "Fresh coconut toddy from the tapper",
+   "temple-group": "Lotus offerings at the temple",
+   "village-lunch": "Tasting local food on a village tour",
+   "sunset-sky": "A fiery sunset over the ocean",
+   "evening-beach": "Golden evening on the beach",
+   "palm-pool": "Palm trees by the pool",
+   "infinity-pool": "An infinity pool by the sea",
+   "coast-lagoon": "Where the lagoon meets the sea",
+   "palm-sunset": "Palm silhouettes at sunset",
+   "quiet-bay": "A quiet bay framed by trees"
   }
  },
  "journeys": {

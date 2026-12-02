@@ -8,7 +8,8 @@ const agencyWhatsApp = "94774470090";
 const facebookPage = "https://web.facebook.com/profile.php?id=100091669742969";
 
 /* Wikimedia Commons image by file name (width: 960 for cards, 1280 for full-screen) */
-const commons = (file, w = 960) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
+/* local photos (images/...) are used as-is; anything else is a Wikimedia Commons file name */
+const commons = (file, w = 960) => /^images\//.test(file) ? file : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
 
 /* The six categories, in the order the home slideshow plays them.
  * `file` = Commons file name, `fb` = local fallback photo if the remote one fails. */
@@ -17,18 +18,20 @@ const categories = [
     { id: "anuradhapura", file: "Ruwanwelisaya.jpg" },
     { id: "polonnaruwa", file: "Nissanka_Latha_Mandapaya.jpg" },
     { id: "sigiriya", file: "Sigiriya,_taken_from_Pidurangala_Rock.jpg", fb: "hero.jpg" },
-    { id: "dambulla", file: "Exterior_of_Dambulla_cave_temple_2.jpg" },
+    { id: "dambulla", file: "images/history-dambulla.jpg" },
     { id: "kandy", file: "Kandy_Sri_Lanka_Temple_of_the_tooth.jpg" },
     { id: "galle", file: "Galle_Fort_wall_and_lighthouse.jpg" }
   ]},
-  { id: "culture", file: "Elephants_of_Kandy_Esala_Perahera.jpg", items: [
+  { id: "culture", file: "images/culture-fire-dancer.jpg",
+    moments: ["kovil-procession", "village-kitchen", "market", "fruit-stall", "toddy", "temple-group"], /* our own photos shown on the Culture page */
+    items: [
     /* dates: next festival days (Sri Lanka time). Christmas repeats every year automatically.
        Add new years' dates here when the government calendar is published. */
     { id: "new-year", file: "Sinhala_Tamil_New_Year_(Lighting_the_hearth).jpg", dates: ["2027-04-14"] },
     { id: "vesak", file: "Grandpass_Vesak_Thorana.jpg", dates: ["2027-05-19"] },
     { id: "poson", file: "Mihintale_Shirine.jpg", dates: ["2027-06-18"] },
-    { id: "esala-perahera", file: "Elephants_of_Kandy_Esala_Perahera_(2).jpg", dates: [] },
-    { id: "deepavali", file: "Diwali_Diyas_Lamps.jpg", dates: ["2027-10-28"] },
+    { id: "esala-perahera", file: "images/culture-fire-dancer.jpg", dates: [] },
+    { id: "deepavali", file: "images/culture-oil-lamps.jpg", dates: ["2027-10-28"] },
     { id: "christmas", file: "Christmas_crib_in_Sri_Lanka.jpg", yearly: "12-25" }
   ]},
   { id: "nature", file: "Nine_arches_bridge_bei_ella_2017-10-24_-_6.jpg", fb: "ella.jpg", items: [
@@ -40,7 +43,7 @@ const categories = [
     { id: "diyaluma", file: "DIYALUMA_WATERFALL.jpg" }
   ]},
   { id: "adventure", file: "Catching_the_Wave.jpg",
-    spot: { file: "Beach_of_Arugam_Bay.jpg", surfing: "A_surfer_at_the_wave.jpg", windsurfing: "Kitesurfing.JPG" },
+    spot: { file: "Beach_of_Arugam_Bay.jpg", surfing: "images/adventure-surfboards.jpg", windsurfing: "Kitesurfing.JPG" },
     items: [
     { id: "rafting", file: "KitulgalaRafting-March2013-02.JPG" },
     { id: "slithering", file: "Kitulgala.jpg" },
@@ -56,10 +59,10 @@ const categories = [
     { id: "whales", file: "Blue_whale_tale_Sri_Lanka.jpg", sea: true },
     { id: "turtles", file: "Turtle_Sanctuary,_Kosgoda_(9824634943).jpg", sea: true }
   ]},
-  { id: "beach", file: "Mirissa_Strand_Sri_Lanka_(29779088050).jpg", fb: "coast.jpg", items: [
+  { id: "beach", file: "images/beach-boats.jpg", items: [
     { id: "snorkeling", file: "Pigeon_Island_National_Park,_Sri_Lanka.jpg" },
-    { id: "leisure", file: "Wijaya_beach_Unawatuna_Sri_Lanka.jpg", fb: "coast.jpg" },
-    { id: "beach-party", file: "Beach_Sunset_Ambalangoda.jpg" }
+    { id: "leisure", file: "images/beach-boats.jpg" },
+    { id: "beach-party", file: "images/beach-sunset.jpg" }
   ]}
 ];
 
@@ -73,7 +76,8 @@ const journeys = [
  * cat: celebrations | welcomes | tours | feedback | videos
  * Add a photo:  { src: "gallery/my-photo.jpg", cat: "tours", caption: "Tea country tour, 2027" },
  * Add a video:  { src: "gallery/my-clip.mp4", poster: "gallery/my-clip.jpg", type: "video", cat: "videos", caption: "Rafting day" },
- * Optional: thumb: "gallery/thumbs/my-photo.jpg" (smaller copy for faster loading), pos: "50% 30%" (focus point). */
+ * Optional: thumb: "gallery/thumbs/my-photo.jpg" (smaller copy for faster loading), pos: "50% 30%" (focus point).
+ * Watermark: run add-watermark.py on new photos first (see README) so they carry the Travel With Tivanka logo. */
 const gallery = [
   { id: "proposal-beach", src: "gallery/proposal-beach.jpg", thumb: "gallery/thumbs/proposal-beach.jpg", cat: "celebrations", pos: "50% 45%" },
   { id: "birthday-van", src: "gallery/birthday-van.jpg", thumb: "gallery/thumbs/birthday-van.jpg", cat: "celebrations", pos: "50% 45%" },
@@ -85,7 +89,23 @@ const gallery = [
   { id: "birthday-bus", src: "gallery/birthday-bus.jpg", thumb: "gallery/thumbs/birthday-bus.jpg", cat: "celebrations", pos: "55% 50%" },
   { id: "welcome-gift", src: "gallery/welcome-gift.jpg", thumb: "gallery/thumbs/welcome-gift.jpg", cat: "welcomes", pos: "50% 40%" },
   { id: "anniversary-kiss", src: "gallery/anniversary-kiss.jpg", thumb: "gallery/thumbs/anniversary-kiss.jpg", cat: "celebrations", pos: "50% 35%" },
-  { id: "welcome-classic", src: "gallery/welcome-classic.jpg", thumb: "gallery/thumbs/welcome-classic.jpg", cat: "welcomes", pos: "50% 40%" }
+  { id: "welcome-classic", src: "gallery/welcome-classic.jpg", thumb: "gallery/thumbs/welcome-classic.jpg", cat: "welcomes", pos: "50% 40%" },
+  { id: "village-kitchen", src: "gallery/village-kitchen.jpg", thumb: "gallery/thumbs/village-kitchen.jpg", cat: "tours" },
+  { id: "kovil-procession", src: "gallery/kovil-procession.jpg", thumb: "gallery/thumbs/kovil-procession.jpg", cat: "tours" },
+  { id: "market", src: "gallery/market.jpg", thumb: "gallery/thumbs/market.jpg", cat: "tours" },
+  { id: "fruit-stall", src: "gallery/fruit-stall.jpg", thumb: "gallery/thumbs/fruit-stall.jpg", cat: "tours" },
+  { id: "toddy", src: "gallery/toddy.jpg", thumb: "gallery/thumbs/toddy.jpg", cat: "tours" },
+  { id: "temple-group", src: "gallery/temple-group.jpg", thumb: "gallery/thumbs/temple-group.jpg", cat: "tours" },
+  { id: "village-lunch", src: "gallery/village-lunch.jpg", thumb: "gallery/thumbs/village-lunch.jpg", cat: "tours" },
+  { id: "boat-couple", src: "gallery/boat-couple.jpg", thumb: "gallery/thumbs/boat-couple.jpg", cat: "tours" },
+  { id: "lagoon-fisherman", src: "gallery/lagoon-fisherman.jpg", thumb: "gallery/thumbs/lagoon-fisherman.jpg", cat: "tours" },
+  { id: "evening-beach", src: "gallery/evening-beach.jpg", thumb: "gallery/thumbs/evening-beach.jpg", cat: "tours" },
+  { id: "sunset-sky", src: "gallery/sunset-sky.jpg", thumb: "gallery/thumbs/sunset-sky.jpg", cat: "tours" },
+  { id: "palm-sunset", src: "gallery/palm-sunset.jpg", thumb: "gallery/thumbs/palm-sunset.jpg", cat: "tours" },
+  { id: "quiet-bay", src: "gallery/quiet-bay.jpg", thumb: "gallery/thumbs/quiet-bay.jpg", cat: "tours" },
+  { id: "coast-lagoon", src: "gallery/coast-lagoon.jpg", thumb: "gallery/thumbs/coast-lagoon.jpg", cat: "tours" },
+  { id: "infinity-pool", src: "gallery/infinity-pool.jpg", thumb: "gallery/thumbs/infinity-pool.jpg", cat: "tours" },
+  { id: "palm-pool", src: "gallery/palm-pool.jpg", thumb: "gallery/thumbs/palm-pool.jpg", cat: "tours" }
 ];
 
 /* Photos that play inside the "Brighten your memorable days" frame on the home page */
