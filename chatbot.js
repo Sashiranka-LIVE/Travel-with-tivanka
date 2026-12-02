@@ -340,7 +340,7 @@ let lang = pickLang(), manual = !!store.get("twt-bot-lang"), started = false, pa
 const T = () => BOT_TEXT[lang];
 
 function build() {
-  const av = "tivanka-bot.webp";
+  const av = "tivanka-bot.webp?v=real1";
   launch = document.createElement("button");
   launch.type = "button"; launch.className = "bot-launch"; launch.setAttribute("aria-haspopup", "dialog");
   launch.innerHTML = `<span class="bot-ring"><img src="${av}" alt="" width="256" height="256"></span><span class="bot-dot" aria-hidden="true"></span><span class="bot-tip" aria-hidden="true"></span>`;
@@ -420,7 +420,7 @@ function toggle(open) {
 function say(who, html, raw) {
   const row = document.createElement("div");
   row.className = "bot-msg " + who;
-  row.innerHTML = who === "bot" ? `<span class="bot-ring xs"><img src="tivanka-bot.webp" alt=""></span><div class="bubble">${html}</div>` : `<div class="bubble">${raw ? html : esc(html)}</div>`;
+  row.innerHTML = who === "bot" ? `<span class="bot-ring xs"><img src="tivanka-bot.webp?v=real1" alt=""></span><div class="bubble">${html}</div>` : `<div class="bubble">${raw ? html : esc(html)}</div>`;
   log.appendChild(row);
   log.scrollTop = log.scrollHeight;
   return row;
