@@ -655,9 +655,6 @@ html.intro body{overflow:hidden}
 @keyframes ldpop{to{opacity:1;transform:none;filter:blur(0)}}
 .ld-logo{height:clamp(48px,5.2vw,76px);width:auto;opacity:0;transform:translateY(10px);animation:ldfade .8s ease 1.7s forwards;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
 @keyframes ldfade{to{opacity:1;transform:none}}
-.ld-bar{position:absolute;z-index:3;left:50%;bottom:clamp(28px,6svh,60px);width:min(240px,50vw);height:3px;transform:translateX(-50%);border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
-.ld-bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(0);animation:ldbar 2.8s cubic-bezier(.3,.6,.4,1) forwards}
-@keyframes ldbar{to{transform:scaleX(1)}}
 /* birds */
 .ld-birds{position:absolute;inset:0;z-index:2;pointer-events:none}
 .bird{position:absolute;left:0;top:0;width:var(--w,110px);animation:fly var(--d,2.6s) cubic-bezier(.45,.1,.55,.9) var(--s,0s) both}
@@ -681,7 +678,7 @@ html.intro body{overflow:hidden}
 .loader.leaving{pointer-events:none}
 .loader.leaving .ld-text{transform:translateY(-26vh) scale(.5);opacity:0}
 .loader.leaving .ld-bg{transform:scale(1.15);opacity:0;filter:blur(6px)}
-.loader.leaving .ld-shade,.loader.leaving .ld-bar,.loader.leaving .ld-birds{opacity:0;transition:opacity .6s}
+.loader.leaving .ld-shade,.loader.leaving .ld-birds{opacity:0;transition:opacity .6s}
 .loader.leaving{animation:ldout 1.1s ease forwards}
 @keyframes ldout{0%,40%{background-color:#0b1512}100%{background-color:transparent}}
 @media (prefers-reduced-motion:reduce){.ld-birds{display:none}.ld-title span,.ld-logo{opacity:1;transform:none;filter:none}}
