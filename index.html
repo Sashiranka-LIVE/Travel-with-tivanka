@@ -5,7 +5,7 @@
 <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="loader-bg.jpg" as="image">
-<link rel="stylesheet" href="styles.css?v=20261204r">
+<link rel="stylesheet" href="styles.css?v=20261204s">
 <link rel="icon" href="favicon.svg?v=bw1" type="image/svg+xml">
 </head>
 <body>
@@ -45,8 +45,11 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
   window.addEventListener("resize", fitTitle);
   /* cinematic intro: in darkness a glowing angel from the logo streaks across, trailing light;
-     her stars swirl into TRAVEL, a flash develops the beach scene, then she settles into the logo */
-  var T = { fly0: 150, fly1: 3500, flash: 2950, reveal: 3080, land: 3500 };
+     her stars gather into the island of Sri Lanka, then re-form as TRAVEL; a flash develops
+     the beach scene and she settles into the logo */
+  var T = { fly0: 150, fly1: 4600, isl: 2350, morph: 3200, flash: 4000, reveal: 4130, land: 4600 };
+  /* Sri Lanka coastline (height 1000 units, width 556) */
+  var ISL = [146,14,163,35,167,40,178,52,222,86,226,89,231,91,236,94,245,101,258,114,271,127,279,136,286,145,291,154,313,201,312,217,308,224,310,228,314,230,320,227,337,233,372,277,386,298,389,301,394,326,392,330,387,329,387,323,368,332,363,338,366,342,386,349,394,351,401,350,404,346,403,340,411,335,420,341,428,369,437,416,432,420,429,429,437,443,462,467,486,512,505,529,509,533,511,537,504,544,509,557,512,560,521,567,526,577,524,583,522,594,524,605,531,610,537,603,547,620,551,633,553,643,553,650,553,680,556,720,553,734,545,766,541,783,534,800,531,805,529,814,528,819,523,829,510,851,507,855,502,862,497,866,485,876,434,914,412,928,344,951,335,953,328,954,302,963,287,969,277,975,274,978,265,985,254,989,227,1000,191,993,150,981,138,977,128,972,123,970,105,949,98,936,88,918,82,896,73,868,69,845,64,832,58,814,51,798,46,787,41,776,39,765,35,741,38,733,42,728,39,692,34,673,35,655,35,647,30,620,22,569,25,561,25,554,22,531,14,497,12,487,9,481,5,471,4,466,2,458,1,447,0,419,3,411,6,406,13,400,7,435,8,462,11,468,14,471,23,472,29,472,33,469,34,464,30,457,29,405,42,332,50,326,55,324,62,306,64,282,59,253,55,229,70,219,74,217,86,209,89,205,93,196,104,166,105,161,108,148,107,136,101,132,101,107,111,103,126,92,124,88,121,84,116,79,111,75,107,73,98,68,92,64,89,61,99,61,137,76,147,84,196,87,202,89,209,92,216,96,221,98,231,99,226,94,213,86,194,76,186,74,180,76,174,76,161,70,156,65,152,62,130,49,126,47,121,46,119,50,124,55,127,58,125,63,107,58,83,47,64,36,61,32,58,21,58,15,69,5,81,2,105,6,108,13,118,15,126,20,134,20,140,30,146,34,155,45,166,53,169,56,175,60,189,66,146,28,133,14,128,15,117,12,112,9,116,6,119,3,137,0,142,2,144,9,146,14];
   var cv = L.querySelector("#ld-travel"), fairy = L.querySelector("#ldFairy"), K = 0.07619, travelPts = [];
   /* TRAVEL is drawn on a canvas so the stars land exactly on the letters */
   function drawWord() {
@@ -136,9 +139,32 @@
     if (pts.length > 380) { pts.sort(function () { return R() - .5; }); pts.length = 380; }
     pts.sort(function (a, b) { return a[0] - b[0]; });
     var tx0 = cr.left - Lr.left, ty0 = cr.top - Lr.top, cx0 = tx0 + cr.width / 2, cy0 = ty0 + cr.height / 2;
+    /* island: placed in the middle of the screen, points sampled inside the coastline */
+    var ih = Math.min(VH * .6, VW * 1.05, 520), iw = ih * .556, ix0 = VW / 2 - iw / 2, iy0 = VH * .47 - ih / 2, isl = [];
+    for (i = 0; i < ISL.length; i += 2) isl.push([ix0 + ISL[i] * ih / 1000, iy0 + ISL[i + 1] * ih / 1000]);
+    var inside = function (x, y) {
+      for (var a = 0, b = isl.length - 1, o = false; a < isl.length; b = a++) {
+        var A1 = isl[a], B1 = isl[b];
+        if ((A1[1] > y) !== (B1[1] > y) && x < (B1[0] - A1[0]) * (y - A1[1]) / (B1[1] - A1[1]) + A1[0]) o = !o;
+      }
+      return o;
+    };
+    var ipts = [], gstep = Math.sqrt(iw * ih * .62 / Math.max(1, pts.length));
+    for (var gy = iy0 + gstep / 2; gy < iy0 + ih; gy += gstep) for (var gx = ix0 + gstep / 2; gx < ix0 + iw; gx += gstep) {
+      var jx = gx + (R() - .5) * gstep * .6, jy = gy + (R() - .5) * gstep * .6;
+      if (inside(jx, jy)) ipts.push([jx, jy]);
+    }
+    for (i = 0; ipts.length < pts.length; i += 3) { var cp = isl[i % isl.length]; ipts.push([cp[0], cp[1]]); }
+    ipts.sort(function () { return R() - .5; }); ipts.length = pts.length;
+    ipts.sort(function (a, b) { return a[1] - b[1]; });
+    var byY = pts.map(function (p, k) { return k; }).sort(function (a, b) { return pts[a][0] - pts[b][0]; });
+    var islLen = 0;
+    for (i = 0; i < isl.length; i++) { var n2 = isl[(i + 1) % isl.length]; islLen += Math.hypot(n2[0] - isl[i][0], n2[1] - isl[i][1]); }
     var stars = pts.map(function (p, k) {
-      var q = .05 + .5 * k / pts.length + (R() - .5) * .04, te = T.fly0 + q * (T.fly1 - T.fly0), h = hand(q);
-      return { te: te, ta: Math.max(te + 650, 2300 + R() * 600), x0: h[0], y0: h[1], cx: h[0] + (R() - .5) * VW * .35, cy: h[1] + (R() - .2) * VH * .35,
+      var q = .05 + .42 * k / pts.length + (R() - .5) * .04, te = T.fly0 + q * (T.fly1 - T.fly0), h = hand(q);
+      var ip = ipts[byY.indexOf(k)] || ipts[k], tm = T.morph + (p[0] / cr.width) * 380 + R() * 120;
+      return { te: te, ta: Math.max(te + 600, T.isl - 500 + R() * 500), x0: h[0], y0: h[1], cx: h[0] + (R() - .5) * VW * .3, cy: h[1] + (R() - .3) * VH * .3,
+        xi: ip[0], yi: ip[1], tm: tm, tb: tm + 650 + R() * 150, mx: (ip[0] + tx0 + p[0]) / 2 + (R() - .5) * 120, my: Math.min(ip[1], ty0 + p[1]) - 40 - R() * 90,
         x1: tx0 + p[0], y1: ty0 + p[1], ph: R() * 6.28, sz: .7 + R() * .6, lx: h[0], ly: h[1] };
     });
     var shine = document.createElement("canvas"); shine.width = Math.ceil(cr.width); shine.height = Math.ceil(cr.height);
@@ -171,17 +197,38 @@
         var sz = tp.r * (1 - age * .5) * (tp.g ? 9 : 6);
         c.globalAlpha = Math.pow(1 - age, 1.5) * dim; c.drawImage(tp.g ? GLINT : GLOW, tp.x - sz / 2, tp.y - sz / 2, sz, sz);
       }
-      /* stars that swirl into TRAVEL */
+      /* coastline of Sri Lanka traced in light while the stars settle, fading as they leave for TRAVEL */
+      if (t > T.isl - 900 && t < T.morph + 700) {
+        var op = t < T.morph ? Math.min(1, (t - T.isl + 900) / 500) : Math.max(0, 1 - (t - T.morph) / 700);
+        var drawn = Math.min(1, (t - T.isl + 900) / 1200);
+        c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = op;
+        c.beginPath(); c.moveTo(isl[0][0], isl[0][1]);
+        for (i = 1; i < isl.length; i++) c.lineTo(isl[i][0], isl[i][1]);
+        c.closePath();
+        var fa2 = Math.max(0, Math.min(1, (t - T.isl + 300) / 600));
+        if (fa2 > 0) { var ig = c.createRadialGradient(ix0 + iw * .55, iy0 + ih * .55, 0, ix0 + iw * .55, iy0 + ih * .55, ih * .6); ig.addColorStop(0, "rgba(255,200,100," + (.16 * fa2) + ")"); ig.addColorStop(1, "rgba(255,170,60," + (.05 * fa2) + ")"); c.fillStyle = ig; c.fill(); }
+        c.setLineDash([islLen * drawn, islLen]); c.lineJoin = "round";
+        c.strokeStyle = "rgba(255,200,90,.35)"; c.lineWidth = 7; c.stroke();
+        c.strokeStyle = "rgba(255,240,200,.9)"; c.lineWidth = 1.6; c.stroke();
+        c.restore();
+      }
+      /* stars: hand -> island -> TRAVEL */
       stars.forEach(function (s) {
         if (t < s.te) return;
-        var u = Math.min(1, (t - s.te) / (s.ta - s.te)), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, w = 1 - e;
-        var x = w * w * s.x0 + 2 * w * e * s.cx + e * e * s.x1, y = w * w * s.y0 + 2 * w * e * s.cy + e * e * s.y1, z;
-        if (u < 1) {
+        var x, y, z, moving = true, ez = function (u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+        if (t < s.tm) {
+          var u = Math.min(1, (t - s.te) / (s.ta - s.te)), e = ez(u), w = 1 - e;
+          x = w * w * s.x0 + 2 * w * e * s.cx + e * e * s.xi; y = w * w * s.y0 + 2 * w * e * s.cy + e * e * s.yi; moving = u < 1;
+        } else {
+          var u2 = Math.min(1, (t - s.tm) / (s.tb - s.tm)), e2 = ez(u2), w2 = 1 - e2;
+          x = w2 * w2 * s.xi + 2 * w2 * e2 * s.mx + e2 * e2 * s.x1; y = w2 * w2 * s.yi + 2 * w2 * e2 * s.my + e2 * e2 * s.y1; moving = u2 < 1;
+        }
+        if (moving) {
           c.globalAlpha = Math.min(1, (t - s.te) / 150) * .5; z = 7 * s.sz; c.drawImage(GLOW, (x + s.lx) / 2 - z / 2, (y + s.ly) / 2 - z / 2, z, z);
           c.globalAlpha = Math.min(1, (t - s.te) / 150); z = 10 * s.sz; c.drawImage(GLOW, x - z / 2, y - z / 2, z, z);
         } else {
           var tw = .55 + .45 * Math.sin(t * .006 + s.ph);
-          c.globalAlpha = (t > T.reveal ? .7 : 1) * tw; z = 15 * s.sz * tw; c.drawImage(GLINT, x - z / 2, y - z / 2, z, z);
+          c.globalAlpha = (t > T.reveal ? .7 : 1) * tw; z = (t < s.tm ? 11 : 15) * s.sz * tw; c.drawImage(GLINT, x - z / 2, y - z / 2, z, z);
         }
         s.lx = x; s.ly = y;
       });
@@ -218,7 +265,7 @@
     });
   }
   window.addEventListener("resize", function () { if (L.parentNode && (L.classList.contains("formed") || reduce)) drawWord(); });
-  var t0 = Date.now(), MIN = reduce ? 800 : 5000, MAX = 8000, done = false;
+  var t0 = Date.now(), MIN = reduce ? 800 : 6200, MAX = 9000, done = false;
   if (reduce) L.classList.add("still");
   try { (document.fonts && document.fonts.load ? document.fonts.load('700 100px "Barlow Condensed"') : Promise.resolve()).then(go, go); } catch (e) { go(); }
   setTimeout(go, 600);
