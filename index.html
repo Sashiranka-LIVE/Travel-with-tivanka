@@ -48,11 +48,9 @@
   /* cinematic intro: in darkness a glowing angel from the logo streaks across, trailing light;
      her stars gather into the island of Sri Lanka, then re-form as TRAVEL; a flash develops
      the beach scene and she settles into the logo */
-  var T = { fly0: 150, fly1: 5300, isl: 2350, route0: 2450, route1: 3300, morph: 3450, flash: 4800, reveal: 4930, land: 5300 };
+  var T = { fly0: 150, fly1: 5300, isl: 2350, morph: 3450, flash: 4800, reveal: 4930, land: 5300 };
   /* the whole sequence is authored on this timeline and played TS times faster (about 4.5 s in all) */
   var TS = 1.55;
-  /* a tour around the island: name, x, y in coastline units */
-  var TOUR = [["Colombo",41,741],["Jaffna",82,43],["Trincomalee",383,317],["Sigiriya",269,479],["Kandy",236,649],["Ella",343,756],["Arugam Bay",540,764],["Yala",462,884],["Galle",132,971]];
   /* Sri Lanka coastline (height 1000 units, width 556) */
   var ISL = [146,14,163,35,167,40,178,52,222,86,226,89,231,91,236,94,245,101,258,114,271,127,279,136,286,145,291,154,313,201,312,217,308,224,310,228,314,230,320,227,337,233,372,277,386,298,389,301,394,326,392,330,387,329,387,323,368,332,363,338,366,342,386,349,394,351,401,350,404,346,403,340,411,335,420,341,428,369,437,416,432,420,429,429,437,443,462,467,486,512,505,529,509,533,511,537,504,544,509,557,512,560,521,567,526,577,524,583,522,594,524,605,531,610,537,603,547,620,551,633,553,643,553,650,553,680,556,720,553,734,545,766,541,783,534,800,531,805,529,814,528,819,523,829,510,851,507,855,502,862,497,866,485,876,434,914,412,928,344,951,335,953,328,954,302,963,287,969,277,975,274,978,265,985,254,989,227,1000,191,993,150,981,138,977,128,972,123,970,105,949,98,936,88,918,82,896,73,868,69,845,64,832,58,814,51,798,46,787,41,776,39,765,35,741,38,733,42,728,39,692,34,673,35,655,35,647,30,620,22,569,25,561,25,554,22,531,14,497,12,487,9,481,5,471,4,466,2,458,1,447,0,419,3,411,6,406,13,400,7,435,8,462,11,468,14,471,23,472,29,472,33,469,34,464,30,457,29,405,42,332,50,326,55,324,62,306,64,282,59,253,55,229,70,219,74,217,86,209,89,205,93,196,104,166,105,161,108,148,107,136,101,132,101,107,111,103,126,92,124,88,121,84,116,79,111,75,107,73,98,68,92,64,89,61,99,61,137,76,147,84,196,87,202,89,209,92,216,96,221,98,231,99,226,94,213,86,194,76,186,74,180,76,174,76,161,70,156,65,152,62,130,49,126,47,121,46,119,50,124,55,127,58,125,63,107,58,83,47,64,36,61,32,58,21,58,15,69,5,81,2,105,6,108,13,118,15,126,20,134,20,140,30,146,34,155,45,166,53,169,56,175,60,189,66,146,28,133,14,128,15,117,12,112,9,116,6,119,3,137,0,142,2,144,9,146,14];
   var cv = L.querySelector("#ld-travel"), fairy = L.querySelector("#ldFairy"), K = 0.07619, travelPts = [];
@@ -169,41 +167,7 @@
     var byY = pts.map(function (p, k) { return k; }).sort(function (a, b) { return pts[a][0] - pts[b][0]; });
     var islLen = 0;
     for (i = 0; i < isl.length; i++) { var n2 = isl[(i + 1) % isl.length]; islLen += Math.hypot(n2[0] - isl[i][0], n2[1] - isl[i][1]); }
-    /* tour route: soft curves between the stops, looping back to Colombo */
-    var stops = TOUR.map(function (p) { return { n: p[0], x: ix0 + p[1] * ih / 1000, y: iy0 + p[2] * ih / 1000, left: p[1] < 300, at: 0 }; });
-    var route = [], rLen = 0;
-    for (i = 0; i < stops.length; i++) {
-      var A2 = stops[i], B2 = stops[(i + 1) % stops.length], mx2 = (A2.x + B2.x) / 2, my2 = (A2.y + B2.y) / 2, ddx = B2.x - A2.x, ddy = B2.y - A2.y, bend = .18;
-      var qx = mx2 - ddy * bend, qy = my2 + ddx * bend;
-      A2.at = rLen;
-      for (var j = 0; j < 24; j++) {
-        var u3 = j / 24, w3 = 1 - u3, px3 = w3 * w3 * A2.x + 2 * w3 * u3 * qx + u3 * u3 * B2.x, py3 = w3 * w3 * A2.y + 2 * w3 * u3 * qy + u3 * u3 * B2.y;
-        if (route.length) rLen += Math.hypot(px3 - route[route.length - 1][0], py3 - route[route.length - 1][1]);
-        route.push([px3, py3, rLen]);
-      }
-    }
-    route.push([stops[0].x, stops[0].y, rLen + Math.hypot(stops[0].x - route[route.length - 1][0], stops[0].y - route[route.length - 1][1])]);
-    rLen = route[route.length - 1][2];
     var meteors = [600, 1450, 2700, 3300].map(function (m) { return { t: m, x: VW * (.25 + R() * .7), y: VH * (R() * .25), a: 2.3 + R() * .4, len: 120 + R() * 120, c: RC() }; });
-    /* little line-art landmarks for each stop (drawn in a 24-unit box centred on 0,0) */
-    var ICON = {
-      Colombo: function (x) { x.moveTo(0, 11); x.lineTo(0, -11); x.moveTo(-5, 11); x.lineTo(5, 11); x.moveTo(-3, 11); x.lineTo(0, 3); x.lineTo(3, 11); x.moveTo(4, -5); x.ellipse(0, -5, 4, 2.6, 0, 0, 6.283); },
-      Jaffna: function (x) { x.moveTo(1, 11); x.quadraticCurveTo(-2, 2, 0, -5); [[-10, -1], [-8, -9], [0, -11], [8, -9], [10, -1]].forEach(function (f) { x.moveTo(0, -5); x.quadraticCurveTo(f[0] * .5, -9, f[0], f[1]); }); },
-      Trincomalee: function (x) { x.moveTo(0, 11); x.quadraticCurveTo(-1, 2, 0, -1); x.quadraticCurveTo(-5, -8, -11, -7); x.quadraticCurveTo(-5, -2, 0, -1); x.quadraticCurveTo(5, -2, 11, -7); x.quadraticCurveTo(5, -8, 0, -1); x.moveTo(-12, 11); x.lineTo(12, 11); },
-      Sigiriya: function (x) { x.moveTo(-12, 10); x.lineTo(12, 10); x.moveTo(-9, 10); x.quadraticCurveTo(-9, -6, -5, -8); x.lineTo(6, -8); x.quadraticCurveTo(10, -5, 9, 10); x.moveTo(-6, 3); x.lineTo(-2, 3); },
-      Kandy: function (x) { x.moveTo(-10, 10); x.lineTo(10, 10); x.moveTo(-7, 10); x.lineTo(-7, 0); x.moveTo(7, 10); x.lineTo(7, 0); x.moveTo(-10, 0); x.quadraticCurveTo(0, -4, 10, 0); x.moveTo(-8, -1); x.lineTo(0, -10); x.lineTo(8, -1); x.moveTo(0, -10); x.lineTo(0, -12); },
-      Ella: function (x) { x.moveTo(-12, -4); x.lineTo(12, -4); x.moveTo(-12, 10); x.lineTo(-12, -4); for (var a = -12; a < 12; a += 6) { x.moveTo(a, 10); x.quadraticCurveTo(a, 1, a + 3, 1); x.quadraticCurveTo(a + 6, 1, a + 6, 10); } x.moveTo(-8, -4); x.lineTo(-8, -8); x.lineTo(2, -8); x.lineTo(2, -4); },
-      "Arugam Bay": function (x) { x.moveTo(-12, 8); x.quadraticCurveTo(-6, -10, 6, -8); x.quadraticCurveTo(12, -6, 9, -1); x.quadraticCurveTo(5, -5, 2, -1); x.quadraticCurveTo(0, 4, 4, 8); x.moveTo(-12, 11); x.lineTo(12, 11); },
-      Yala: function (x) { x.moveTo(5, 6); x.ellipse(0, 6, 5, 4, 0, 0, 6.283); [[-7, -2], [-3, -6], [3, -6], [7, -2]].forEach(function (p) { x.moveTo(p[0] + 2.2, p[1]); x.arc(p[0], p[1], 2.2, 0, 6.283); }); },
-      Galle: function (x) { x.moveTo(-4, 11); x.lineTo(-2.5, -5); x.lineTo(2.5, -5); x.lineTo(4, 11); x.moveTo(-3.5, -5); x.lineTo(3.5, -5); x.moveTo(-2, -5); x.lineTo(-2, -9); x.lineTo(2, -9); x.lineTo(2, -5); x.moveTo(0, -9); x.lineTo(0, -11); x.moveTo(4, -8); x.lineTo(11, -10); x.moveTo(-4, -8); x.lineTo(-11, -10); x.moveTo(-6, 11); x.lineTo(6, 11); }
-    };
-    var tuk = function (x, col) {
-      x.fillStyle = "rgb(" + col + ")"; x.strokeStyle = "rgba(20,14,4,.9)"; x.lineWidth = 1;
-      x.beginPath(); x.moveTo(-10, 4); x.lineTo(-10, -4); x.quadraticCurveTo(-10, -9, -4, -9); x.lineTo(5, -9); x.quadraticCurveTo(9, -9, 10, -3); x.lineTo(11, 4); x.closePath(); x.fill(); x.stroke();
-      x.fillStyle = "rgba(20,30,50,.85)"; x.fillRect(3, -7, 5, 5); x.fillRect(-7, -7, 7, 5);
-      x.fillStyle = "#1a1a1a"; [-7, 7].forEach(function (w) { x.beginPath(); x.arc(w, 5, 2.6, 0, 6.283); x.fill(); });
-      x.fillStyle = "#fff6c8"; x.beginPath(); x.arc(10.5, 0, 1.2, 0, 6.283); x.fill();
-    };
     /* fireworks that celebrate TRAVEL just before the flash */
     var bursts = [[4250, -.34, -.7], [4370, .36, -.8], [4490, 0, -1.15], [4590, -.46, .15], [4680, .46, .05]].map(function (b, k) {
       var parts = [];
@@ -280,40 +244,6 @@
         c.strokeStyle = "rgba(255,200,90,.35)"; c.lineWidth = 7; c.stroke();
         c.strokeStyle = "rgba(255,240,200,.9)"; c.lineWidth = 1.6; c.stroke();
         c.restore();
-      }
-      /* the travel route: a comet draws it stop by stop and each place lights up */
-      if (t > T.route0 && t < T.morph + 500) {
-        var rp = Math.min(1, (t - T.route0) / (T.route1 - T.route0)); rp = rp * rp * (3 - 2 * rp);
-        var ro = t < T.morph ? 1 : Math.max(0, 1 - (t - T.morph) / 500), head = rLen * rp, hk = 0;
-        c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.setLineDash([2, 7]);
-        c.beginPath(); c.moveTo(route[0][0], route[0][1]);
-        for (hk = 1; hk < route.length && route[hk][2] <= head; hk++) c.lineTo(route[hk][0], route[hk][1]);
-        var hp = route[Math.min(hk, route.length - 1)], hpp = route[hk - 1], hf = hk < route.length ? (head - hpp[2]) / Math.max(.001, hp[2] - hpp[2]) : 0;
-        var hx = hpp[0] + (hp[0] - hpp[0]) * hf, hy = hpp[1] + (hp[1] - hpp[1]) * hf; c.lineTo(hx, hy);
-        c.globalAlpha = ro; c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 1.8; c.stroke(); c.restore();
-        if (rp < 1) {
-          var dir = hp[0] - hpp[0], tilt = Math.max(-.5, Math.min(.5, Math.atan2(hp[1] - hpp[1], Math.abs(dir) + .001))), tk = Math.max(.75, Math.min(1.15, ih / 420));
-          c.globalAlpha = ro; c.drawImage(GLOWS[6], hx - 20, hy - 20, 40, 40);
-          c.save(); c.globalCompositeOperation = "source-over"; c.translate(hx, hy - 6 * tk); c.scale(dir < 0 ? -tk : tk, tk); c.rotate(dir < 0 ? -tilt : tilt); c.translate(0, Math.sin(t * .05) * .6); tuk(c, "255,205,60"); c.restore();
-        }
-        stops.forEach(function (st, k) {
-          var since = t - (T.route0 + (T.route1 - T.route0) * (st.at / rLen)); if (since < 0) return;
-          var pop = Math.min(1, since / 350), col = COLS[(k + 1) % COLS.length];
-          if (since < 900) { var rg = since / 900; c.globalAlpha = (1 - rg) * ro; c.strokeStyle = "rgb(" + col + ")"; c.lineWidth = 1.5; c.beginPath(); c.arc(st.x, st.y, 4 + rg * 22, 0, 6.283); c.stroke(); }
-          if (ICON[st.n]) {
-            var isz = Math.max(.7, Math.min(1.25, ih / 400)) * (pop < 1 ? .4 + .6 * pop + Math.sin(pop * Math.PI) * .35 : 1);
-            c.save(); c.globalCompositeOperation = "source-over"; c.translate(st.x, st.y - 18 * isz - 6); c.scale(isz, isz);
-            c.beginPath(); ICON[st.n](c); c.lineCap = "round"; c.lineJoin = "round";
-            c.globalAlpha = pop * ro * .9; c.strokeStyle = "rgba(0,0,0,.6)"; c.lineWidth = 4; c.stroke();
-            c.strokeStyle = "rgb(" + col + ")"; c.lineWidth = 1.8; c.stroke(); c.restore();
-          }
-          c.globalAlpha = ro; var dz = 18 * (pop < 1 ? 1 + Math.sin(pop * Math.PI) * .6 : 1); c.drawImage(GLOWS[(k + 1) % COLS.length], st.x - dz / 2, st.y - dz / 2, dz, dz);
-          c.save(); c.globalCompositeOperation = "source-over"; c.globalAlpha = pop * ro;
-          c.font = "600 " + Math.max(10, Math.min(13, ih / 38)) + "px Poppins, sans-serif"; c.textBaseline = "middle";
-          c.textAlign = st.left ? "right" : "left"; c.fillStyle = "rgba(0,0,0,.55)"; c.fillText(st.n.toUpperCase(), st.x + (st.left ? -11 : 11) + 1, st.y + 1);
-          c.fillStyle = "rgb(" + col + ")"; c.fillText(st.n.toUpperCase(), st.x + (st.left ? -11 : 11), st.y);
-          c.restore();
-        });
       }
       /* stars: hand -> island -> TRAVEL */
       stars.forEach(function (s) {
