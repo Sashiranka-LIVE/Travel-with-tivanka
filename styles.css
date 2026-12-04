@@ -1305,3 +1305,35 @@ body.scrolled .ck-hm{font-size:clamp(28px,2.4vw,38px)}
 .loader.landed .ld-angel{opacity:0}
 .loader.leaving .ld-stars,.loader.leaving .ld-angel{opacity:0;transition:opacity .5s}
 .loader.still .ld-angel,.loader.still .ld-stars{display:none}
+
+/* ================= Loader v6: cinematic — darkness, a streak of light, the scene develops ================= */
+.ld-bg{filter:blur(16px) grayscale(1) brightness(.3) contrast(1.15);transition:filter 1.8s cubic-bezier(.22,1,.36,1),transform 1.1s var(--ease),opacity 1.1s ease}
+.loader.revealed .ld-bg{filter:none}
+.ld-dark{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 45%,#0b0a12,#000 70%);transition:opacity 1.3s ease}
+.loader.revealed .ld-dark{opacity:0}
+.ld-fx{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none}
+.ld-bars{position:absolute;inset:0;z-index:8;pointer-events:none}
+.ld-bars::before,.ld-bars::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform 1.2s cubic-bezier(.65,0,.35,1) .2s}
+.ld-bars::before{top:0}.ld-bars::after{bottom:0}
+.loader.revealed .ld-bars::before{transform:translateY(-100%)}
+.loader.revealed .ld-bars::after{transform:translateY(100%)}
+.ld-angel{opacity:0;transition:opacity .45s ease;will-change:transform,opacity}
+.ld-angel.on{opacity:1}
+.loader.landed .ld-angel{opacity:0}
+.ld-angel svg{filter:drop-shadow(0 0 8px rgba(255,214,120,.95)) drop-shadow(0 0 26px rgba(255,180,60,.55));transition:filter 1s}
+.ld-angel .ag-light{transition:opacity 1s ease}
+.loader.revealed .ld-angel .ag-light{opacity:0}
+.loader.revealed .ld-angel svg{filter:drop-shadow(0 0 5px rgba(255,214,120,.8)) drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.ld-title .cut,.ld-title span.cut{opacity:0;animation:none;transform:none;filter:none}
+.loader.revealed .ld-title .cut-a{animation:cutA 1.1s cubic-bezier(.22,1,.36,1) .25s both}
+.loader.revealed .ld-title .cut-b{animation:cutB2 1.1s cubic-bezier(.22,1,.36,1) .25s both}
+.ld-ink{opacity:0;animation:none;transition:opacity .9s ease .15s}
+.loader.landed .ld-ink{opacity:1}
+.ld-word .ld-travel{transform:scale(1.04);filter:blur(6px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.22,1,.36,1),filter 1s ease}
+.loader.formed .ld-word .ld-travel{filter:none}
+.ld-sign{opacity:0;transition:opacity .8s ease .6s}
+.loader.revealed .ld-sign{opacity:1}
+.ld-stars{display:none}
+.loader.still .ld-bg{filter:none}
+.loader.still .ld-dark,.loader.still .ld-bars,.loader.still .ld-fx,.loader.still .ld-angel{display:none}
+.loader.still .ld-title .cut,.loader.still .ld-ink,.loader.still .ld-sign{opacity:1;animation:none}
