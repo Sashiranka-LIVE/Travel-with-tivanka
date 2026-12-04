@@ -1337,3 +1337,8 @@ body.scrolled .ck-hm{font-size:clamp(28px,2.4vw,38px)}
 .loader.still .ld-bg{filter:none}
 .loader.still .ld-dark,.loader.still .ld-bars,.loader.still .ld-fx,.loader.still .ld-angel{display:none}
 .loader.still .ld-title .cut,.loader.still .ld-ink,.loader.still .ld-sign{opacity:1;animation:none}
+/* loader: skip hint */
+.loader{cursor:pointer}
+.ld-skip{position:absolute;z-index:9;left:clamp(16px,3vw,44px);bottom:clamp(14px,3svh,30px);font:500 11px/1 var(--ui,Poppins),sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);opacity:0;animation:ldop .8s ease 1.2s forwards;transition:color .6s}
+.loader.revealed .ld-skip{color:rgba(0,0,0,.5)}
+.loader.still .ld-skip{display:none}
