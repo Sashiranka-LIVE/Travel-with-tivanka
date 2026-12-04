@@ -49,6 +49,8 @@
      her stars gather into the island of Sri Lanka, then re-form as TRAVEL; a flash develops
      the beach scene and she settles into the logo */
   var T = { fly0: 150, fly1: 5300, isl: 2350, route0: 2450, route1: 3300, morph: 3450, flash: 4800, reveal: 4930, land: 5300 };
+  /* the whole sequence is authored on this timeline and played TS times faster (about 4.5 s in all) */
+  var TS = 1.55;
   /* a tour around the island: name, x, y in coastline units */
   var TOUR = [["Colombo",41,741],["Jaffna",82,43],["Trincomalee",383,317],["Sigiriya",269,479],["Kandy",236,649],["Ella",343,756],["Arugam Bay",540,764],["Yala",462,884],["Galle",132,971]];
   /* Sri Lanka coastline (height 1000 units, width 556) */
@@ -221,7 +223,7 @@
     stage.classList.add("on");
     function frame(now) {
       if (!L.parentNode) return;
-      var t = now - start, q = Math.max(0, Math.min(1, (t - T.fly0) / (T.fly1 - T.fly0)));
+      var t = (now - start) * TS, q = Math.max(0, Math.min(1, (t - T.fly0) / (T.fly1 - T.fly0)));
       if (t <= T.fly1 + 60) {
         var p = pose(q);
         stage.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) rotate(" + p.r.toFixed(2) + "deg) scale(" + (p.sx * p.s).toFixed(4) + "," + p.s.toFixed(4) + ") translate(-50%,-50%)";
@@ -376,7 +378,7 @@
     });
   }
   window.addEventListener("resize", function () { if (L.parentNode && (L.classList.contains("formed") || reduce)) drawWord(); });
-  var t0 = Date.now(), MIN = reduce ? 800 : 6900, MAX = 9500, done = false;
+  var t0 = Date.now(), MIN = reduce ? 800 : 4500, MAX = 7000, done = false;
   if (reduce) L.classList.add("still");
   try { (document.fonts && document.fonts.load ? document.fonts.load('700 100px "Barlow Condensed"') : Promise.resolve()).then(go, go); } catch (e) { go(); }
   setTimeout(go, 600);
