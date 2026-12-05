@@ -2,8 +2,8 @@
 window.I18N = window.I18N || {};
 I18N["en"] = {
  "meta": {
-  "title": "Travel With Tivanka · Sri Lanka",
-  "description": "Explore Sri Lanka with Travel With Tivanka — history, culture, nature, adventure, wildlife and beaches, plus unforgettable surprise celebrations."
+  "title": "Sri Lanka Tours with a Local Guide | Travel With Tivanka",
+  "description": "Private Sri Lanka tours with a local guide — Sigiriya, Kandy, Ella, Yala safaris and southern beaches, plus surprise celebrations. Plan your trip on WhatsApp."
  },
  "nav": {
   "home": "Home",

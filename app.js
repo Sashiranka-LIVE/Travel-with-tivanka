@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261204p"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261205b"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -990,9 +990,9 @@ function render() {
   const cat = pg === "explore" && categories.find(c => c.id === arg);
   const legacy = { destinations: "explore", place: "explore", experiences: "explore" };
   const view = legacy[pg] || pg || "home";
-  let html, title, key = view;
+  let html, title, seoTitle = "", key = view;
   switch (view) {
-    case "explore": html = cat ? catPage(cat) : explore(); title = cat ? catName(cat.id) : t("nav.explore"); break;
+    case "explore": html = cat ? catPage(cat) : explore(); title = cat ? catName(cat.id) : t("nav.explore"); seoTitle = cat && lang === "en" ? cat.seoTitle : ""; break;
     case "memorable": html = memorable(); title = t("nav.memorable"); break;
     case "gallery": html = galleryPage(arg); title = t("nav.gallery"); break;
     case "journeys": html = journeysPage(); title = t("nav.journeys"); break;
@@ -1006,7 +1006,9 @@ function render() {
   document.body.classList.toggle("home", key === "home");
   document.body.classList.toggle("has-banner", key === "explore" && !!cat);
   main.innerHTML = html;
-  document.title = `${strip(title)} · Travel With Tivanka`;
+  document.title = seoTitle ? `${seoTitle} | Travel With Tivanka`
+    : key === "home" ? t("meta.title") : `${strip(title)} · Travel With Tivanka`;
+  seoMeta(key, cat, title);
   $$("a", nav).forEach(a => {
     if (a.hash === "#" + key) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -1149,3 +1151,33 @@ function initHeroLogo() {
   tick();
   setTimeout(() => { tick(); setInterval(tick, 1000); }, 1000 - (Date.now() % 1000));
 })();
+
+
+/* ---------- search engines & link previews ----------
+   Keeps the description, canonical link and share tags in step with the route.
+   Sections that also have a crawlable page of their own point at that page, so
+   Google counts them as one. */
+const SEO_PAGE = { memorable: "memorable-days/" };
+function seoMeta(key, cat, title) {
+  const SITE = "https://travelwithtivanka.com/";
+  const set = (sel, attr, val) => { const el = document.head.querySelector(sel); if (el && val) el.setAttribute(attr, val); };
+  let desc = t("meta.description"), page = "";
+  if (key === "explore" && cat) {
+    const k = `cats.${cat.id}`;
+    desc = `${strip(t(`${k}.summary`))} ${strip(t(`${k}.intro`)).slice(0, 110)}`.trim().slice(0, 300);
+    page = `tours/${cat.id}/`;
+  } else if (SEO_PAGE[key]) {
+    desc = strip(t("memorable.intro"));
+    page = SEO_PAGE[key];
+  } else if (key !== "home") {
+    desc = `${strip(title)} — ${strip(t("meta.description"))}`.slice(0, 300);
+  }
+  const url = SITE + page;
+  set('meta[name="description"]', "content", desc);
+  set('link[rel="canonical"]', "href", url);
+  set('meta[property="og:title"]', "content", document.title);
+  set('meta[property="og:description"]', "content", desc);
+  set('meta[property="og:url"]', "content", url);
+  set('meta[name="twitter:title"]', "content", document.title);
+  set('meta[name="twitter:description"]', "content", desc);
+}

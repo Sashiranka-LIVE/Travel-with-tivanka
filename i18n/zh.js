@@ -2,8 +2,8 @@
 window.I18N = window.I18N || {};
 I18N["zh"] = {
  "meta": {
-  "title": "Travel With Tivanka · 斯里兰卡",
-  "description": "跟随 Travel With Tivanka 畅游斯里兰卡——千年古迹、多元文化、山林秘境、户外探险、野生动物与碧海金沙，更有令人难忘的惊喜庆祝。"
+  "title": "斯里兰卡私人定制游 · 当地向导 | Travel With Tivanka",
+  "description": "由当地向导带领的斯里兰卡私人行程——狮子岩、康提、埃拉、雅拉野生动物园与南部海滩，还可安排惊喜庆祝。欢迎通过 WhatsApp 规划行程。"
  },
  "nav": {
   "home": "首页",

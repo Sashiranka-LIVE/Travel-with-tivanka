@@ -1,0 +1,6 @@
+# Travel With Tivanka
+User-agent: *
+Allow: /
+Disallow: /gallery/thumbs/
+
+Sitemap: https://travelwithtivanka.com/sitemap.xml

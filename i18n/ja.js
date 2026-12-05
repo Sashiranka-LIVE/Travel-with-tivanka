@@ -2,8 +2,8 @@
 window.I18N = window.I18N || {};
 I18N["ja"] = {
  "meta": {
-  "title": "Travel With Tivanka · スリランカ",
-  "description": "Travel With Tivanka と巡るスリランカの旅。歴史、文化、自然、アドベンチャー、野生動物、ビーチ、そして心に残るサプライズのお祝いまで、島の魅力をまるごとご案内します。"
+  "title": "スリランカ個人ツアー・現地ガイド | Travel With Tivanka",
+  "description": "現地ガイドと巡るスリランカの貸切ツアー — シーギリヤ、キャンディ、エッラ、ヤーラのサファリ、南部ビーチ。サプライズのお祝いも手配します。WhatsAppでご相談ください。"
  },
  "nav": {
   "home": "ホーム",

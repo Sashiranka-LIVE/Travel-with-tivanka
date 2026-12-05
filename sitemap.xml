@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://travelwithtivanka.com/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://travelwithtivanka.com/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://travelwithtivanka.com/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://travelwithtivanka.com/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://travelwithtivanka.com/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://travelwithtivanka.com/"/>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/?lang=he</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://travelwithtivanka.com/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://travelwithtivanka.com/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://travelwithtivanka.com/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://travelwithtivanka.com/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://travelwithtivanka.com/"/>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/?lang=zh</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://travelwithtivanka.com/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://travelwithtivanka.com/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://travelwithtivanka.com/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://travelwithtivanka.com/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://travelwithtivanka.com/"/>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/?lang=ja</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://travelwithtivanka.com/"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://travelwithtivanka.com/?lang=he"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://travelwithtivanka.com/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://travelwithtivanka.com/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://travelwithtivanka.com/"/>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/tours/history/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/tours/culture/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/tours/nature/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/tours/adventure/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/tours/wildlife/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/tours/beach/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://travelwithtivanka.com/memorable-days/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>
