@@ -50,7 +50,6 @@ body.scrolled .site-header .logo-svg{height:clamp(40px,3.4vw,50px)}
 .lg-sparks .sp1{animation-delay:-1.1s}.lg-sparks .sp2{animation-delay:-2.1s}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.55)}}
 
-
 .brand{margin-inline-end:auto;flex:none}
 #nav{display:flex;align-items:center;gap:clamp(14px,2vw,34px)}
 #nav a{position:relative;font:500 clamp(10px,.76vw,12.5px)/1 var(--body);text-transform:var(--caps);letter-spacing:var(--track);padding:8px 0;color:rgba(255,255,255,.88);transition:color .2s;white-space:nowrap}
@@ -162,23 +161,6 @@ body.scrolled .site-header .logo-svg{height:clamp(40px,3.4vw,50px)}
 [dir=rtl] .memo-big .memo-ring{transform:translate(-16px,16px)}
 .memo-big .memo-badge{width:32%;inset-inline-start:-9%;bottom:-5%}
 .memo-big .memo-badge text{font-size:9px}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* ---------- sections ---------- */
 .section{padding:clamp(64px,8vw,120px) var(--pad);max-width:1700px;margin:auto}
@@ -639,45 +621,19 @@ body.menu-open .fab-wa{opacity:0;pointer-events:none}
   .lang .lang-btn{height:38px;padding:0 11px;font-size:13px}
 }
 
-/* ================= Loading screen ================= */
-html.intro body{overflow:hidden}
-.loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;background:#000000;color:#fff}
-.ld-bg{position:absolute;inset:0;background:url(loader-bg.jpg) center/cover no-repeat;animation:ldzoom 6s ease-out both;transition:transform 1.1s var(--ease),opacity 1.1s ease,filter 1.1s}
-@keyframes ldzoom{from{transform:scale(1.12)}to{transform:scale(1)}}
-.ld-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.12),rgba(0,0,0,.45) 75%),linear-gradient(180deg,rgba(0,0,0,.25),transparent 40%,rgba(0,0,0,.35));transition:opacity 1.1s}
-.ld-text{position:relative;z-index:3;display:grid;justify-items:center;gap:clamp(10px,1.6vw,22px);text-align:center;transition:transform 1s var(--ease),opacity .8s ease}
-.ld-title{margin:0;font:600 clamp(60px,12vw,190px)/1 var(--ui,Poppins),Poppins,"Heebo","Noto Sans JP","Noto Sans SC",sans-serif;letter-spacing:-.01em;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
-.ld-title span{display:inline-block;opacity:0;transform:translateY(.35em) scale(.6);filter:blur(10px);animation:ldpop .9s cubic-bezier(.34,1.45,.5,1) forwards;animation-delay:calc(.75s + var(--i) * 70ms)}
-@keyframes ldpop{to{opacity:1;transform:none;filter:blur(0)}}
-.ld-logo{height:clamp(48px,5.2vw,76px);width:auto;opacity:0;transform:translateY(10px);animation:ldfade .8s ease 1.7s forwards;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
-@keyframes ldfade{to{opacity:1;transform:none}}
 /* birds */
-.ld-birds{position:absolute;inset:0;z-index:2;pointer-events:none}
-.bird{position:absolute;left:0;top:0;width:var(--w,110px);animation:fly var(--d,2.6s) cubic-bezier(.45,.1,.55,.9) var(--s,0s) both}
-.bird-bob{display:block;animation:bob .9s ease-in-out infinite alternate}
-.bird svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 10px 8px rgba(0,0,0,.25))}
+
 .bk-body{fill:var(--c1)}.bk-head{fill:var(--c2)}.bk-tail{fill:var(--c3)}.bk-wing-back{fill:var(--c4)}.bk-wing{fill:var(--c5)}.bk-beak{fill:#e8473b}.bk-tip{fill:var(--c3);stroke:var(--c4)}.bk-belly{fill:rgba(255,255,255,.28)}.bk-ring{stroke:var(--ring,#1d1d1d)}
 .bk-wing,.bk-wing-back{transform-box:view-box;transform-origin:48px 33px;animation:flap .26s ease-in-out infinite alternate}
 .bk-wing-back{animation-delay:-.05s;opacity:.9}
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.75)}}
-@keyframes bob{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
-@keyframes fly{
-  0%{transform:translate(var(--x0,110vw),var(--y0,20vh)) scale(var(--k0,1)) rotate(-4deg)}
-  50%{transform:translate(calc((var(--x0,110vw) + var(--x1,-30vw))/2),var(--ym,14vh)) scale(var(--km,1.05)) rotate(2deg)}
-  100%{transform:translate(var(--x1,-30vw),var(--y1,8vh)) scale(var(--k1,1.1)) rotate(-6deg)}}
+
 .b1{--w:clamp(130px,14vw,230px);--d:3s;--s:.05s;--y0:30vh;--ym:22vh;--y1:12vh;--c1:#36a843;--c2:#55c35a;--c3:#1f8f86;--c4:#2a7d35;--c5:#4cc456}
 .b2{--w:clamp(105px,10.5vw,170px);--d:3.3s;--s:.35s;--y0:16vh;--ym:10vh;--y1:4vh;--c1:#2f6fd6;--c2:#2f6fd6;--c3:#2456a8;--c4:#1d4d9c;--c5:#3d84ea;--ring:#7a3a14}
 .b3{--w:clamp(84px,8vw,130px);--d:3.5s;--s:.6s;--y0:62vh;--ym:52vh;--y1:40vh;--c1:#3cb04a;--c2:#68cf63;--c3:#259a8f;--c4:#2b8237;--c5:#5ad064}
 .b4{--w:clamp(66px,6vw,100px);--d:3.7s;--s:.9s;--y0:44vh;--ym:36vh;--y1:24vh;--c1:#43b84f;--c2:#7ad66c;--c3:#2aa094;--c4:#2f8a3b;--c5:#66d86f}
 .b5{--w:clamp(54px,4.8vw,80px);--d:3.9s;--s:1.15s;--y0:72vh;--ym:66vh;--y1:58vh;--c1:#3aae47;--c2:#5fca5d;--c3:#219488;--c4:#2a7f35;--c5:#52c95c}
 /* leaving: text lifts and shrinks, scene blurs away (like the reference video) */
-.loader.leaving{pointer-events:none}
-.loader.leaving .ld-text{transform:translateY(-26vh) scale(.5);opacity:0}
-.loader.leaving .ld-bg{transform:scale(1.15);opacity:0;filter:blur(6px)}
-.loader.leaving .ld-shade,.loader.leaving .ld-birds{opacity:0;transition:opacity .6s}
-.loader.leaving{animation:ldout 1.1s ease forwards}
-@keyframes ldout{0%,40%{background-color:#000000}100%{background-color:transparent}}
-@media (prefers-reduced-motion:reduce){.ld-birds{display:none}.ld-title span,.ld-logo{opacity:1;transform:none;filter:none}}
 
 /* ================= Round 7: palette, buttons, hero background, memorable stage ================= */
 /* hero background = the active (lead) card's photo, softly blurred */
@@ -694,8 +650,7 @@ html.intro body{overflow:hidden}
 .lang .lang-btn{background:#111;border:1px solid rgba(255,255,255,.85);color:#fff}
 .lang .lang-btn:hover{background:#000}
 .lang-btn>svg:first-child{color:#fff}
-/* loading screen: stronger logo */
-.ld-logo{height:clamp(74px,8.6vw,128px);padding:clamp(10px,1.2vw,16px) clamp(18px,2vw,30px);border-radius:22px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 40px rgba(255,212,0,.25);filter:none}
+
 /* memorable days: photos play across the whole page header */
 .mem-stage{position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:flex-end;padding:140px var(--pad) clamp(70px,10svh,120px);overflow:hidden;background:#000000}
 .ms-slide{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
@@ -938,30 +893,13 @@ main.enter>*{animation-duration:.35s}
   .rcard .rc-ico{width:20px;height:20px}
 }
 
-/* ================= Loader v3: bright scene, black type, feather-made TRAVEL ================= */
-.loader{background:#000}
-.ld-shade{background:radial-gradient(ellipse 60% 52% at 50% 50%,rgba(255,255,255,.72),rgba(255,255,255,.35) 55%,rgba(255,255,255,0) 100%)}
-.ld-title{color:#000;text-shadow:0 2px 24px rgba(255,255,255,.55)}
-.ld-mark{width:min(620px,84vw);opacity:1}
-.ld-mark .ld-logo{display:block;width:100%;height:auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;filter:none;opacity:1;transform:none;animation:none;overflow:visible}
-.ld-fairy{opacity:0;animation:ldop .8s ease 2.5s forwards}
-@keyframes ldop{to{opacity:1}}
-.ld-ink{opacity:0;animation:ldop .9s ease 2.9s forwards}
-.ld-travel{opacity:0;animation:ldtravel .8s ease 3.5s forwards}
-@keyframes ldtravel{to{opacity:.6}}
-.ld-feathers{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 .feather{position:absolute;left:0;top:0;display:block;will-change:transform}
 .feather svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.loader.still .ld-fairy,.loader.still .ld-ink{opacity:1;animation:none}
-.loader.still .ld-travel{opacity:1;animation:none}
+
 /* birds finish a little sooner so their feathers can fall */
 .b1{--d:2.4s;--s:0s}.b2{--d:2.6s;--s:.15s}.b3{--d:2.7s;--s:.3s}.b4{--d:2.8s;--s:.45s}.b5{--d:2.9s;--s:.6s}
 /* exit: the whole screen fades away (no colour flash) */
-.loader.leaving{animation:none;opacity:0;transition:opacity .9s ease}
-.loader.leaving .ld-text{transform:translateY(-12vh) scale(.8);opacity:0}
-.loader.leaving .ld-feathers{opacity:0;transition:opacity .5s}
-@media (max-width:600px){.ld-mark{width:88vw}}
-.ld-fairy{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+
 @media (min-width:861px){
   .hero .rail{inset-inline-start:auto;inset-inline-end:var(--pad);width:calc(var(--cw) * 3 + 44px)}
 }
@@ -979,13 +917,6 @@ main.enter>*{animation-duration:.35s}
 }
 @media (prefers-reduced-motion:reduce){.btn-pop{animation:none}}
 
-/* loader: feathers land, then the finished feather lettering appears in their place */
-.ld-travel{opacity:0;animation:none;transition:opacity .7s ease}
-.loader.formed .ld-travel{opacity:1}
-.ld-feathers{transition:opacity .8s ease .15s}
-.loader.formed .ld-feathers{opacity:0}
-.ld-mark .ld-logo{filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
-
 /* footer: black bar with developer identity */
 .site-footer{background:#000}
 .dev-credit{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font:500 13px/1 var(--body);opacity:.85;transition:opacity .2s}
@@ -993,23 +924,6 @@ main.enter>*{animation-duration:.35s}
 .dev-credit img{height:34px;width:auto}
 .dev-credit b{font-weight:600;color:#fff;letter-spacing:.02em}
 @media (max-width:860px){.site-footer{flex-direction:column;align-items:flex-start;gap:18px}.copy{order:3}.dev-credit{order:4}}
-/* loader: developer signature, bottom right */
-.ld-sign{position:absolute;z-index:5;right:clamp(16px,3vw,44px);bottom:clamp(14px,3svh,36px);width:clamp(90px,10vw,150px);height:auto;opacity:0;animation:ldop .8s ease 1s forwards}
-[dir=rtl] .ld-sign{right:auto;left:clamp(16px,3vw,44px)}
-.loader.still .ld-sign{opacity:1;animation:none}
-
-/* ================= Loader v4: big, high-contrast feather TRAVEL ================= */
-.ld-text{gap:clamp(6px,1.2vw,16px)}
-.ld-title{font-size:clamp(46px,8vw,128px)}
-.ld-word{width:min(900px,90vw);line-height:0}
-.ld-word .ld-travel{display:block;width:100%;height:auto;opacity:0;transform:scale(.96);transition:opacity .6s ease,transform .9s cubic-bezier(.34,1.56,.64,1)}
-.loader.formed .ld-word .ld-travel{opacity:1;transform:none}
-.loader.still .ld-word .ld-travel{opacity:1;transform:none}
-.ld-mark{width:min(380px,70vw)}
-.ld-line{display:block;width:100%;height:auto;overflow:visible}
-.ld-shade{background:radial-gradient(ellipse 70% 56% at 50% 50%,rgba(255,255,255,.8),rgba(255,255,255,.45) 55%,rgba(255,255,255,.05) 100%)}
-.ld-sign{opacity:0}
-@media (max-width:600px){.ld-word{width:92vw}.ld-mark{width:74vw}}
 
 /* ================= Poya calendar: real rotating 3D moons ================= */
 .poya-cal{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,rgba(255,212,0,.08),transparent 60%),#050505}
@@ -1030,8 +944,6 @@ main.enter>*{animation-duration:.35s}
 .moon-btn[aria-pressed=true] .moon3d{transform:scale(1.22);box-shadow:inset -12px -8px 18px rgba(0,0,0,.85),inset 4px 3px 8px rgba(255,255,255,.35),0 0 26px rgba(255,212,0,.55),0 0 80px rgba(255,212,0,.25)}
 .moon-btn[aria-pressed=true] .moon svg{filter:none}
 @media (prefers-reduced-motion:reduce){.moon3d{animation:none}}
-.ld-mark{width:min(470px,74vw)}
-.ld-sign{width:clamp(64px,6.5vw,104px)}
 
 /* ================= Mobile hero: balanced composition ================= */
 @media (max-width:860px){
@@ -1065,61 +977,25 @@ main.enter>*{animation-duration:.35s}
 }
 @media (min-width:600px) and (max-width:860px){.hero .rail{--cw:clamp(150px,30vw,240px)}}
 
-/* loader fairy: black with a white edge */
-.ld-mark{width:min(500px,78vw)}
-.ld-line .ld-fairy{filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
-/* loader signature: smaller, bottom left */
-.ld-sign{width:clamp(48px,4.6vw,76px);right:auto;left:clamp(16px,3vw,44px)}
-[dir=rtl] .ld-sign{left:auto;right:clamp(16px,3vw,44px)}
-
 /* header: developer signature after the social icons */
 .hdr-sign{display:block;flex:none;opacity:.9;transition:opacity .2s}
 .hdr-sign:hover{opacity:1}
 .hdr-sign img{display:block;height:30px;width:auto}
 @media (max-width:860px){.hdr-sign img{height:24px}}
 @media (max-width:370px){.hdr-sign{display:none}}
-.ld-sign{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,255,255,.55))}
 
 /* about: business card */
 .brand-story{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .brand-card{margin:0;border-radius:22px;overflow:hidden;border:1px solid rgba(232,196,115,.35);box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .brand-card img{display:block;width:100%;height:auto}
 @media (max-width:860px){.brand-story{grid-template-columns:1fr}.brand-card{border-radius:16px}}
-/* loader signature: a little larger, fully opaque */
-.ld-sign{width:clamp(62px,6vw,96px);animation:none;opacity:1}
-.loader.leaving .ld-sign{opacity:0;transition:opacity .4s}
 
 .contact-grid{max-width:1200px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-/* loader signature: plain black, no glow */
-.ld-sign{filter:contrast(1.6) brightness(0);width:clamp(72px,7vw,112px)}
-/* loader signature: bottom right */
-.ld-sign{left:auto;right:clamp(16px,3vw,44px)}
-[dir=rtl] .ld-sign{right:auto;left:clamp(16px,3vw,44px)}
 
-/* loader: "Sri Lanka" — bigger, solid black, sliced through the middle */
-.ld-title{position:relative;display:grid;font:600 clamp(64px,11.5vw,184px)/1 var(--ui,Poppins),Poppins,"Heebo","Noto Sans JP","Noto Sans SC",sans-serif;letter-spacing:-.025em;color:#000;text-shadow:none}
-.ld-title .cut{grid-area:1/1;display:block;white-space:nowrap}
-.ld-title .cut-a{clip-path:inset(0 0 52% 0);animation:cutA 1s cubic-bezier(.22,1,.36,1) .7s both}
-.ld-title .cut-b{clip-path:inset(52.5% 0 0 0);transform:translateX(.045em);animation:cutB 1s cubic-bezier(.22,1,.36,1) .7s both}
-@keyframes cutA{from{opacity:0;transform:translateX(-.5em)}to{opacity:1;transform:none}}
-@keyframes cutB{from{opacity:0;transform:translateX(.6em)}to{opacity:1;transform:translateX(.045em)}}
-.loader.still .ld-title .cut{animation:none}
-@media (max-width:600px){.ld-title{font-size:clamp(52px,15vw,84px)}}
-.ld-title span.cut{filter:none;opacity:1}
-
-/* phones: one shared column for the loader lockup */
-@media (max-width:600px){
-  .ld-text{gap:10px}
-  .ld-word,.ld-mark{width:min(88vw,420px)}
-  .ld-title{line-height:.95;margin-bottom:2px}
-}
 /* header signature a touch smaller */
 .hdr-sign img{height:27px}
 @media (max-width:860px){.hdr-sign img{height:21px}}
-@media (max-width:600px){.ld-word{width:min(92vw,440px)}}
-/* loader title: halves meet exactly aligned */
-.ld-title .cut-b{transform:none;animation-name:cutB2}
-@keyframes cutB2{from{opacity:0;transform:translateX(.6em)}to{opacity:1;transform:none}}
+
 /* header profile photo in a WhatsApp-style status ring */
 .hdr-avatar{--av:34px;display:block;flex:none;width:var(--av);height:var(--av);padding:2px;border-radius:50%;
   background:conic-gradient(from 210deg,#18C964,#3ee584,#0fa955,#18C964);box-shadow:0 0 0 1px rgba(24,201,100,.25),0 0 12px rgba(24,201,100,.28);transition:transform .2s}
@@ -1285,64 +1161,6 @@ body.scrolled .ck-hm{font-size:clamp(28px,2.4vw,38px)}
 @media (max-width:400px){.facts{gap:8px}.facts div{padding:10px 12px}.facts dd{font-size:14px}}
 .item-feature .item-body>.ticks{align-self:start;align-content:start}
 
-/* ================= Loader v5: the logo's angel flies in and her stars spell TRAVEL ================= */
-.ld-birds,.ld-feathers{display:none}
-.ld-angel{position:absolute;left:0;top:0;z-index:6;pointer-events:none;transform-origin:0 0;will-change:transform;transition:opacity .35s ease}
-.ld-angel .ag-bob{display:block;width:100%;height:100%;animation:agbob .8s ease-in-out infinite alternate}
-.ld-angel svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,214,110,.95)) drop-shadow(0 6px 10px rgba(0,0,0,.25))}
-@keyframes agbob{from{transform:translateY(-4%) rotate(-2deg)}to{transform:translateY(4%) rotate(2deg)}}
-.ld-stars{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-.ld-stars i{position:absolute;left:0;top:0;display:block;will-change:transform}
-.ld-stars b{display:block}
-.ld-stars svg{display:block;width:100%;height:auto;overflow:visible}
-.loader.formed .ld-stars .st b{animation:sttw 1.3s ease-in-out infinite alternate;animation-delay:var(--tw,0s)}
-@keyframes sttw{from{opacity:1;transform:scale(1)}to{opacity:.35;transform:scale(.65)}}
-.ld-word{display:flex;justify-content:center;line-height:0}
-.ld-word .ld-travel{display:block;width:100%;height:auto;opacity:0;transform:scale(.97);transition:opacity .7s ease,transform .9s cubic-bezier(.34,1.56,.64,1)}
-.loader.formed .ld-word .ld-travel,.loader.still .ld-word .ld-travel{opacity:1;transform:none}
-.ld-line .ld-fairy{opacity:0;animation:none;transition:opacity .4s ease}
-.loader.landed .ld-line .ld-fairy,.loader.still .ld-line .ld-fairy{opacity:1}
-.loader.landed .ld-angel{opacity:0}
-.loader.leaving .ld-stars,.loader.leaving .ld-angel{opacity:0;transition:opacity .5s}
-.loader.still .ld-angel,.loader.still .ld-stars{display:none}
-
-/* ================= Loader v6: cinematic — darkness, a streak of light, the scene develops ================= */
-.ld-bg{filter:blur(16px) grayscale(1) brightness(.3) contrast(1.15);transition:filter 1.8s cubic-bezier(.22,1,.36,1),transform 1.1s var(--ease),opacity 1.1s ease}
-.loader.revealed .ld-bg{filter:none}
-.ld-dark{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 45%,#0b0a12,#000 70%);transition:opacity 1.3s ease}
-.loader.revealed .ld-dark{opacity:0}
-.ld-fx{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none}
-.ld-bars{position:absolute;inset:0;z-index:8;pointer-events:none}
-.ld-bars::before,.ld-bars::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform 1.2s cubic-bezier(.65,0,.35,1) .2s}
-.ld-bars::before{top:0}.ld-bars::after{bottom:0}
-.loader.revealed .ld-bars::before{transform:translateY(-100%)}
-.loader.revealed .ld-bars::after{transform:translateY(100%)}
-.ld-angel{opacity:0;transition:opacity .45s ease;will-change:transform,opacity}
-.ld-angel.on{opacity:1}
-.loader.landed .ld-angel{opacity:0}
-.ld-angel svg{filter:drop-shadow(0 0 8px rgba(255,214,120,.95)) drop-shadow(0 0 26px rgba(255,180,60,.55));transition:filter 1s}
-.ld-angel .ag-light{transition:opacity 1s ease}
-.loader.revealed .ld-angel .ag-light{opacity:0}
-.loader.revealed .ld-angel svg{filter:drop-shadow(0 0 5px rgba(255,214,120,.8)) drop-shadow(0 6px 10px rgba(0,0,0,.25))}
-.ld-title .cut,.ld-title span.cut{opacity:0;animation:none;transform:none;filter:none}
-.loader.revealed .ld-title .cut-a{animation:cutA 1.1s cubic-bezier(.22,1,.36,1) .25s both}
-.loader.revealed .ld-title .cut-b{animation:cutB2 1.1s cubic-bezier(.22,1,.36,1) .25s both}
-.ld-ink{opacity:0;animation:none;transition:opacity .9s ease .15s}
-.loader.landed .ld-ink{opacity:1}
-.ld-word .ld-travel{transform:scale(1.04);filter:blur(6px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.22,1,.36,1),filter 1s ease}
-.loader.formed .ld-word .ld-travel{filter:none}
-.ld-sign{opacity:0;transition:opacity .8s ease .6s}
-.loader.revealed .ld-sign{opacity:1}
-.ld-stars{display:none}
-.loader.still .ld-bg{filter:none}
-.loader.still .ld-dark,.loader.still .ld-bars,.loader.still .ld-fx,.loader.still .ld-angel{display:none}
-.loader.still .ld-title .cut,.loader.still .ld-ink,.loader.still .ld-sign{opacity:1;animation:none}
-/* loader: skip hint */
-.loader{cursor:pointer}
-.ld-skip{position:absolute;z-index:9;left:clamp(16px,3vw,44px);bottom:clamp(14px,3svh,30px);font:500 11px/1 var(--ui,Poppins),sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55);opacity:0;animation:ldop .8s ease 1.2s forwards;transition:color .6s}
-.loader.revealed .ld-skip{color:rgba(0,0,0,.5)}
-.loader.still .ld-skip{display:none}
-
 /* content shown before the app's JavaScript takes over (and to crawlers) */
 .prerender{max-width:var(--wrap,1180px);margin:0 auto;padding:clamp(90px,14vh,150px) var(--gut,clamp(16px,4vw,44px)) 80px;color:#fff}
 .prerender h1{font:700 clamp(34px,6vw,62px)/1.02 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:6px 0 14px}
@@ -1360,3 +1178,79 @@ body.scrolled .ck-hm{font-size:clamp(28px,2.4vw,38px)}
 .prerender dd{margin:0;color:rgba(255,255,255,.85)}
 .prerender .pr-cta{margin-top:40px;font-size:17px}
 .prerender a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+
+/* ================= Loading screen — angel & golden halo ================= */
+html.intro body{overflow:hidden}
+@property --tl-hole{syntax:"<number>";inherits:false;initial-value:-20}
+.tl{--em:clamp(140px,23vmin,220px);--tl-ease:cubic-bezier(.22,1,.36,1);position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#fff;
+  background:radial-gradient(ellipse 80% 70% at 50% 42%,#0e0c07 0%,#050403 48%,#000 78%)}
+.tl-glow{position:absolute;left:50%;top:50%;width:min(110vmin,980px);aspect-ratio:1;translate:-50% -60%;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,212,0,.15) 0%,rgba(255,196,0,.06) 26%,rgba(255,196,0,0) 58%);
+  animation:tlGlowIn 1.6s ease .1s both,tlBreathe 4.2s ease-in-out 1.7s infinite alternate}
+@keyframes tlGlowIn{from{opacity:0;scale:.8}}
+@keyframes tlBreathe{from{opacity:1;scale:1}to{opacity:.62;scale:.95}}
+
+.tl-stage{position:relative;display:grid;justify-items:center;text-align:center;transition:opacity .6s ease,transform .8s var(--tl-ease),filter .6s ease}
+.tl-emblem{position:relative;width:var(--em);height:var(--em);margin-bottom:clamp(20px,3.2vmin,32px)}
+
+/* halo: the ring is the progress bar */
+.tl-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;rotate:-90deg;filter:drop-shadow(0 0 3px rgba(255,212,0,.55));
+  animation:tlRingIn 1.1s var(--tl-ease) both;transition:filter .5s ease}
+@keyframes tlRingIn{from{opacity:0;scale:.86}}
+.tl-track{fill:none;stroke:rgba(255,255,255,.09);stroke-width:.8}
+.tl-arc{fill:none;stroke:url(#tlRingG);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+
+/* the logo's angel */
+.tl-angel{position:absolute;left:50%;top:50%;width:54%;height:64%;overflow:visible;transform:translate(-50%,-52%);filter:blur(0) drop-shadow(0 0 12px rgba(255,198,40,.42));
+  animation:tlAngelIn 1.4s var(--tl-ease) .15s both,tlFloat 3.4s ease-in-out 1.5s infinite alternate;transition:filter .5s ease}
+@keyframes tlAngelIn{from{opacity:0;transform:translate(-50%,-44%) scale(.9);filter:blur(14px) drop-shadow(0 0 0 rgba(255,198,40,0))}}
+@keyframes tlFloat{from{translate:0 -3px}to{translate:0 3px}}
+.tl-shine{animation:tlShine 3.6s ease-in-out 1.2s infinite}
+@keyframes tlShine{0%{transform:translateX(0)}42%,100%{transform:translateX(2000px)}}
+
+/* a little fairy dust */
+.tl-motes{position:absolute;inset:0;pointer-events:none}
+.tl-motes i{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#FFE88A;box-shadow:0 0 6px 1px rgba(255,212,0,.75);opacity:0}
+.tl.go .tl-motes i{animation:tlMote var(--d,3s) ease-out var(--s,0s) infinite}
+.tl-motes i:nth-child(1){--x:30%;--y:62%;--dx:-10px;--d:3.2s;--s:.9s}
+.tl-motes i:nth-child(2){--x:68%;--y:30%;--dx:8px;--d:2.8s;--s:1.3s}
+.tl-motes i:nth-child(3){--x:44%;--y:76%;--dx:-6px;--d:3.6s;--s:1.7s}
+.tl-motes i:nth-child(4){--x:74%;--y:58%;--dx:12px;--d:3s;--s:2.1s}
+.tl-motes i:nth-child(5){--x:22%;--y:40%;--dx:-14px;--d:3.4s;--s:2.5s}
+.tl-motes i:nth-child(6){--x:58%;--y:70%;--dx:6px;--d:2.9s;--s:1.1s}
+.tl-motes i:nth-child(7){--x:36%;--y:24%;--dx:-8px;--d:3.1s;--s:2.8s}
+.tl-motes i:nth-child(8){--x:80%;--y:42%;--dx:10px;--d:3.5s;--s:1.5s}
+@keyframes tlMote{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translate(var(--dx,0),-40px) scale(.2)}}
+
+/* wordmark */
+.tl-kicker{margin:0 0 clamp(4px,.9vmin,9px);padding-left:.52em;font:500 clamp(10px,1.25vmin,12px)/1 Poppins,"Helvetica Neue",Arial,sans-serif;letter-spacing:.52em;text-transform:uppercase;color:rgba(255,255,255,.66)}
+.tl-name{display:block;width:clamp(196px,31vmin,300px);height:auto;overflow:visible;filter:drop-shadow(0 6px 22px rgba(0,0,0,.6))}
+.tl:not(.go) .tl-kicker,.tl:not(.go) .tl-name{opacity:0}
+.tl.go .tl-kicker{animation:tlKicker 1.5s var(--tl-ease) .45s both}
+.tl.go .tl-name{animation:tlWrite 1.4s cubic-bezier(.65,0,.25,1) .7s both}
+@keyframes tlKicker{from{opacity:0;letter-spacing:.95em;padding-left:.95em}}
+@keyframes tlWrite{from{clip-path:inset(-20% 100% -20% 0);opacity:.2}to{clip-path:inset(-20% 0 -20% 0);opacity:1}}
+
+/* corners */
+.tl-foot{position:absolute;left:clamp(18px,3.2vw,44px);right:clamp(18px,3.2vw,44px);bottom:clamp(16px,3.4svh,32px);display:flex;justify-content:space-between;align-items:baseline;
+  font:500 10.5px/1 Poppins,"Helvetica Neue",Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.42);
+  animation:tlFade 1s ease .5s both;transition:opacity .5s ease}
+.tl-pct{font:600 13px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.tl-pct b{font-weight:600;color:rgba(255,212,0,.9)}
+@keyframes tlFade{from{opacity:0}}
+
+/* loaded: the halo closes and flares */
+.tl.done .tl-ring{filter:drop-shadow(0 0 5px rgba(255,212,0,.95)) drop-shadow(0 0 18px rgba(255,212,0,.5))}
+.tl.done .tl-angel{filter:blur(0) drop-shadow(0 0 22px rgba(255,210,70,.75))}
+
+/* leaving: the lockup lifts away and the site opens out from the halo */
+.tl.leaving{pointer-events:none;-webkit-mask-image:radial-gradient(circle at 50% 44%,transparent calc(var(--tl-hole) * 1%),#000 calc(var(--tl-hole) * 1% + 18%));
+  mask-image:radial-gradient(circle at 50% 44%,transparent calc(var(--tl-hole) * 1%),#000 calc(var(--tl-hole) * 1% + 18%));animation:tlIris 1.1s cubic-bezier(.65,0,.25,1) .12s forwards}
+@keyframes tlIris{0%{--tl-hole:-20;opacity:1}75%{opacity:1}100%{--tl-hole:105;opacity:0}}
+.tl.leaving .tl-stage{opacity:0;transform:translateY(-14px) scale(.96);filter:blur(4px)}
+.tl.leaving .tl-foot{opacity:0}
+
+/* reduced motion: a still logo, a quick fade */
+.tl.still *,.tl.still{animation:none!important}
+.tl.still .tl-stage,.tl.still .tl-foot{transition:none}
+.tl.still.leaving{-webkit-mask-image:none;mask-image:none;opacity:0;transition:opacity .35s ease}
