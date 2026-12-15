@@ -10,7 +10,7 @@ const strip = s => String(s).replace(/<[^>]+>/g, "");
 let uid = 0;
 
 /* ================= language ================= */
-const ASSET_V = "20261205b"; /* bump when files change so phones load the new version */
+const ASSET_V = "20261215a"; /* bump when files change so phones load the new version */
 const LANGS = {
   en: { label: "EN", name: "English", html: "en", dir: "ltr" },
   he: { label: "עב", name: "עברית", html: "he", dir: "rtl" },
@@ -1172,7 +1172,7 @@ function seoMeta(key, cat, title) {
   } else if (key !== "home") {
     desc = `${strip(title)} — ${strip(t("meta.description"))}`.slice(0, 300);
   }
-  const url = SITE + page;
+  const url = SITE + (lang !== "en" ? lang + "/" : "") + page; /* each language has its own pages */
   set('meta[name="description"]', "content", desc);
   set('link[rel="canonical"]', "href", url);
   set('meta[property="og:title"]', "content", document.title);
